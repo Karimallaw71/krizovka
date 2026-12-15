@@ -9,7 +9,7 @@
    puzzle number), the arrow-word grid with clue cells inside it, a clue caption, a tray of letter
    tiles, and a swap / submit / hint row. Settings open in a sheet. */
 :root{
-  --bg:#EEF1F7; --surface:#FFFFFF; --ink:#0F1B3D; --muted:#56628A; --line:#C5CEE3; --blank:#F3F5FA;
+  --bg:#EEF1F7; --surface:#FFFFFF; --ink:#0F1B3D; --muted:#56628A; --line:#C5CEE3; --blank:#C3CCE2; --blank2:#B3BEDA;
   --blue:#0B4EA2; --on-blue:#FFFFFF; --clue:#D9E6FA; --clue-ink:#12224F; --sel:#EAF1FC; --cur:#BCD3F6; --arrow:#8C99BA;
   --red:#D7263D; --on-red:#FFFFFF; --red-soft:#FBDDE1; --ok:#1B7F4B;
   --tile-a:#FBE5AE; --tile-b:#F2CB7E; --tile-edge:#D9AE55; --tile-ink:#2A1E05; --gold:#F2A900; --star-off:#D3D9E8;
@@ -18,14 +18,14 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0B1226; --surface:#121B36; --ink:#E7ECFA; --muted:#97A3C6; --line:#2A3760; --blank:#0E1730;
+    --bg:#0B1226; --surface:#121B36; --ink:#E7ECFA; --muted:#97A3C6; --line:#2A3760; --blank:#2B3763; --blank2:#222C52;
     --blue:#7FAEF5; --on-blue:#0B1226; --clue:#1B2B57; --clue-ink:#DCE6FF; --sel:#18264A; --cur:#2B447F; --arrow:#6E7EA8;
     --red:#FF7487; --on-red:#1A0A10; --red-soft:#4A1E2B; --ok:#59C98C;
     --tile-a:#F3D58F; --tile-b:#E1B960; --tile-edge:#B88B2E; --tile-ink:#2A1E05; --gold:#F5C542; --star-off:#33426D; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0B1226; --surface:#121B36; --ink:#E7ECFA; --muted:#97A3C6; --line:#2A3760; --blank:#0E1730;
+  --bg:#0B1226; --surface:#121B36; --ink:#E7ECFA; --muted:#97A3C6; --line:#2A3760; --blank:#2B3763; --blank2:#222C52;
   --blue:#7FAEF5; --on-blue:#0B1226; --clue:#1B2B57; --clue-ink:#DCE6FF; --sel:#18264A; --cur:#2B447F; --arrow:#6E7EA8;
   --red:#FF7487; --on-red:#1A0A10; --red-soft:#4A1E2B; --ok:#59C98C;
   --tile-a:#F3D58F; --tile-b:#E1B960; --tile-edge:#B88B2E; --tile-ink:#2A1E05; --gold:#F5C542; --star-off:#33426D; color-scheme:dark;
@@ -74,7 +74,7 @@ h1{margin:0;text-align:center;font:800 1.45rem/1 var(--font-display);letter-spac
   user-select:none;-webkit-user-select:none;touch-action:manipulation;
 }
 .cell{position:relative;aspect-ratio:1;background:var(--surface);display:grid;place-items:center;min-width:0}
-.cell.blank{background:var(--blank)}
+.cell.blank{background:repeating-linear-gradient(135deg,var(--blank) 0 .35rem,var(--blank2) .35rem .7rem)}
 .cell.l{cursor:pointer}
 .cell.l.sel{background:var(--sel)}
 .cell.l.cur{background:var(--cur)}
@@ -152,6 +152,14 @@ h1{margin:0;text-align:center;font:800 1.45rem/1 var(--font-display);letter-spac
 .main.go{background:var(--red);border-color:var(--red);color:var(--on-red);box-shadow:0 3px 10px rgba(215,38,61,.35)}
 .main[aria-disabled="true"]{cursor:default}
 
+/* swap sheet */
+.swhead{display:flex;gap:.8rem;align-items:flex-start;justify-content:space-between}
+.swhead .x{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:50%;width:2.4rem;height:2.4rem;font-size:1.1rem;cursor:pointer}
+.swgrid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-rows:auto auto;gap:.5rem;justify-items:center;padding:.3rem 0}
+.swgrid .ph{width:100%;max-width:3.2rem;aspect-ratio:1;border-radius:.55rem;background:var(--blank);opacity:.6}
+.swgrid .t{width:100%;max-width:3.2rem;height:auto;aspect-ratio:1}
+.swgrid .t.up{outline:3px solid var(--red);outline-offset:2px}
+.swgo{width:100%}.swgo:disabled{opacity:.45;cursor:default}
 /* overlays */
 [hidden]{display:none!important}
 .ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:rgba(10,16,40,.58)}
@@ -247,6 +255,15 @@ select{font:600 1rem var(--font-body);padding:.65rem .7rem;border:1px solid var(
       <button type="button" class="btn primary" id="setNew">Nová krížovka · New puzzle</button>
       <button type="button" class="btn" id="setClose">Zavrieť · Close</button>
     </div>
+  </div>
+</div>
+
+<div class="ov" id="ovSwap" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="swT">
+    <div class="swhead"><div><h2 id="swT">Vymeniť písmená</h2><p class="sub">Vyber písmená, ktoré chceš vymeniť.<span class="en"> Select the letters that you want to swap.</span></p></div>
+    <button type="button" class="ib x" id="swClose" aria-label="Zavrieť">✕</button></div>
+    <div class="swgrid" id="swGrid"></div>
+    <button type="button" class="btn primary swgo" id="swGo" disabled>Vymeniť · Swap</button>
   </div>
 </div>
 
@@ -729,7 +746,7 @@ function genPuzzle(topic,M){
         else { if((cc>0&&T[idx-1]===2)||(cc<C-1&&T[idx+1]===2)) return null; }
       }
       if(cross<minCross) return null;
-      return cross*5+reuse*4-newClue*1.5-endNew+n*0.6;
+      return cross*5+reuse*20-newClue*1.5-endNew+n*0.6;
     }
     function ap(wi,r,c,d){
       const l=L[wi],n=l.length,dr=d,dc=1-d,id=placed.length;
@@ -796,7 +813,8 @@ function genPuzzle(topic,M){
   }
   function quality(g){
     let letters=0,blanks=0; for(let i=0;i<N;i++){ if(g.T[i]===2) letters++; else if(g.T[i]===0) blanks++; }
-    return letters+2*g.placed.length-0.8*blanks;
+    let stk=0; for(let i=0;i<N;i++) if(g.CA[i]>=0&&g.CD[i]>=0) stk++;
+    return letters+2*g.placed.length-0.8*blanks+6*stk;
   }
   const t0=Date.now(); let best=null,bq=-1e9;
   for(;;){
@@ -861,21 +879,6 @@ function draw(k,avoid){
   return a.slice(0,k).map(function(ch){ return {id:st.nid++,ch:ch}; });
 }
 function refill(avoid){ const need=TRAY-st.tray.length; if(need>0) st.tray=st.tray.concat(draw(need,avoid)); }
-function reconcile(){
-  const need={}; lettersLeft().forEach(function(ch){need[ch]=(need[ch]||0)+1;});
-  const have={}; st.tray.forEach(function(t){have[t.ch]=(have[t.ch]||0)+1;});
-  st.pend.forEach(function(t){have[t.ch]=(have[t.ch]||0)+1;});
-  Object.keys(have).forEach(function(ch){
-    let extra=have[ch]-(need[ch]||0);
-    while(extra>0){
-      let k=-1; for(let j=st.tray.length-1;j>=0;j--) if(st.tray[j].ch===ch){k=j;break;}
-      if(k>=0){ st.tray.splice(k,1); }
-      else { let done=false; st.pend.forEach(function(t,i){ if(!done&&t.ch===ch){ G.cells[i].tile=null; st.pend.delete(i); done=true; } }); }
-      extra--;
-    }
-  });
-}
-
 /* ---------- new game ---------- */
 function newGame(){
   M=MODES[mode];
@@ -903,7 +906,8 @@ function buildGrid(){
     else if(c.k==='l'){
       el.className='cell l'; el.setAttribute('role','gridcell');
       el.addEventListener('click',function(){ onCell(i); });
-    } else {
+    } else if(c.ca<0&&c.cd<0){ el.className='cell blank'; }
+    else {
       el.className='cell clue';
       const hasA=c.ca>=0, hasD=c.cd>=0;
       if(hasA&&hasD){
@@ -1007,26 +1011,73 @@ function checkEnd(){
   else if(st.mistakes>=MAXM){ st.done=true; showEnd(false); }
 }
 function hint(){
-  if(!st||st.lock||st.done||st.hints<=0) return;
-  let i=null;
-  if(st.act&&G.cells[st.act.i].k==='l'&&!G.cells[st.act.i].solved) i=st.act.i;
-  if(i===null){ const left=[]; G.cells.forEach(function(c,j){ if(c.k==='l'&&!c.solved) left.push(j); }); if(!left.length) return; i=left[Math.floor(Math.random()*left.length)]; }
+  if(!st||st.lock||st.done||st.hints<=0||st.tray.length===0) return;
+  const unsolved=function(j){ const c=G.cells[j]; return c.k==='l'&&!c.solved; };
+  let t=null,i=null;
+  const fits=function(tile,j){ return unsolved(j)&&G.cells[j].ch===tile.ch; };
+  /* 1) the selected tile, 2) a tray tile that fits the active word, 3) any tray tile */
+  const order=[];
+  if(st.sel!=null){ const x=st.tray.find(function(q){return q.id===st.sel;}); if(x) order.push(x); }
+  st.tray.forEach(function(q){ if(order.indexOf(q)<0) order.push(q); });
+  const aw=activeWord();
+  const pref=[]; if(st.act&&unsolved(st.act.i)) pref.push(st.act.i); if(aw) wcells(aw).forEach(function(j){ if(pref.indexOf(j)<0) pref.push(j); });
+  outer: for(const q of order){ for(const j of pref){ if(fits(q,j)){ t=q; i=j; break outer; } } }
+  if(t===null){
+    const pool=shuffle(order.slice());
+    for(const q of pool){
+      const js=[]; G.cells.forEach(function(c,j){ if(fits(q,j)) js.push(j); });
+      if(js.length){ t=q; i=js[Math.floor(Math.random()*js.length)]; break; }
+    }
+  }
+  if(t===null) return;
+  st.tray.splice(st.tray.indexOf(t),1); st.sel=null;
   const c=G.cells[i];
-  if(c.tile) unplace(i);
+  if(c.tile){ const o=c.tile; st.pend.delete(i); c.tile=null; st.tray.push(o); }
   c.solved=true; c.pop=true; st.score+=5; st.hints--;
   [c.a,c.d].forEach(function(wi){
     if(wi>=0){ const w=G.words[wi]; if(!w.done&&wcells(w).every(function(j){return G.cells[j].solved;})){ w.done=true; st.score+=20; } }
   });
-  reconcile(); refill();
-  if(st.act&&st.act.i===i) advance();
+  refill();
+  if(st.act&&st.act.i===i){ if(!advance()) st.armed=false; }
   render();
   setTimeout(function(){ c.pop=false; render(); },500);
   checkEnd();
 }
-function swap(){
-  if(!st||st.lock||st.done||st.swaps<=0) return;
-  const old=new Set(st.tray.map(function(t){return t.ch;}));
-  st.tray=[]; st.sel=null; st.swaps--; refill(old); render();
+/* swap: choose which tray letters to exchange */
+let swSel=new Set();
+function swapOpen(){
+  if(!st||st.lock||st.done||st.swaps<=0||st.tray.length===0) return;
+  swSel=new Set(); swapDraw(); $('ovSwap').hidden=false;
+}
+function swapClose(){ $('ovSwap').hidden=true; swSel=new Set(); }
+function swapDraw(){
+  const g=$('swGrid'); g.textContent='';
+  const n=st.tray.length; g.style.gridTemplateColumns='repeat('+n+',1fr)';
+  g.style.gridAutoFlow='row'; g.style.gridTemplateRows='';
+  const top=[],bot=[];
+  st.tray.forEach(function(t,k){
+    const up=swSel.has(t.id);
+    const ph=document.createElement('span'); ph.className='ph'; ph.style.visibility='visible';
+    const mk=function(){ const b=document.createElement('button'); b.type='button'; b.className='t'+(up?' up':''); b.textContent=t.ch; b.setAttribute('aria-pressed',String(up)); b.addEventListener('click',function(){ if(swSel.has(t.id)) swSel.delete(t.id); else swSel.add(t.id); swapDraw(); }); return b; };
+    if(up){ top.push(mk()); const e=document.createElement('span'); e.className='ph'; bot.push(e); }
+    else { const e=document.createElement('span'); e.className='ph'; e.style.visibility='hidden'; top.push(e); bot.push(mk()); }
+  });
+  top.forEach(function(x){g.appendChild(x);}); bot.forEach(function(x){g.appendChild(x);});
+  $('swGo').disabled=swSel.size===0;
+}
+function swapGo(){
+  if(!st||swSel.size===0||st.swaps<=0) return;
+  const gone=new Set(); st.tray.forEach(function(t){ if(swSel.has(t.id)) gone.add(t.ch); });
+  const slots=[]; st.tray.forEach(function(t,k){ if(swSel.has(t.id)) slots.push(k); });
+  /* remove chosen tiles first so they return to the supply, then draw replacements avoiding the same letters */
+  const keep=st.tray.filter(function(t){return !swSel.has(t.id);});
+  const removed=st.tray.filter(function(t){return swSel.has(t.id);});
+  st.tray=keep;
+  let fresh=draw(removed.length,gone);
+  if(fresh.length<removed.length) fresh=fresh.concat(removed.slice(0,removed.length-fresh.length));
+  const out=[]; let fi=0,ki=0;
+  for(let k=0;k<keep.length+removed.length;k++){ out.push(slots.indexOf(k)>=0?fresh[fi++]:keep[ki++]); }
+  st.tray=out; st.sel=null; st.swaps--; swapClose(); render();
 }
 function more(){
   if(!st||st.lock||st.done||st.tray.length+st.pend.size>=TRAYMAX) return;
@@ -1101,7 +1152,7 @@ function render(){
   Array.from($('mist').children).forEach(function(m,k){ m.className='m'+(k<Math.min(st.mistakes,MAXM)?' x':''); });
   $('pno').textContent=puzzleNo;
   $('swapN').textContent=st.swaps; $('bSwap').disabled=st.swaps<=0||st.done;
-  $('hintN').textContent=st.hints; $('bHint').disabled=st.hints<=0||st.done;
+  $('hintN').textContent=st.hints; $('bHint').disabled=st.hints<=0||st.done||st.tray.length===0;
   const go=st.pend.size>0;
   $('bMain').classList.toggle('go',go); $('bMain').setAttribute('aria-disabled',String(!go));
   $('mainL').textContent=go?'Odoslať':'Vložiť písmená'; $('mainE').textContent=go?'Submit':'Place letters';
@@ -1146,10 +1197,13 @@ $('bNew').addEventListener('click',function(){
 });
 $('bMain').addEventListener('click',submit);
 $('bHint').addEventListener('click',hint);
-$('bSwap').addEventListener('click',swap);
+$('bSwap').addEventListener('click',swapOpen);
+$('swClose').addEventListener('click',swapClose);
+$('swGo').addEventListener('click',swapGo);
+$('ovSwap').addEventListener('click',function(e){ if(e.target===$('ovSwap')) swapClose(); });
 document.addEventListener('keydown',function(e){
   if(e.ctrlKey||e.metaKey||e.altKey) return;
-  if(!$('ovSet').hidden||!$('ovEnd').hidden) { if(e.key==='Escape') $('ovSet').hidden=true; return; }
+  if(!$('ovSet').hidden||!$('ovEnd').hidden||!$('ovSwap').hidden) { if(e.key==='Escape'){ $('ovSet').hidden=true; swapClose(); } return; }
   if(e.target&&(e.target.tagName==='SELECT')) return;
   const k=e.key;
   if(k==='Enter'){ if(e.target&&e.target.tagName==='BUTTON') return; e.preventDefault(); submit(); }
