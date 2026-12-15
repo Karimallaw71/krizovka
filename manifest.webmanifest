@@ -1,7 +1,7 @@
 {
  "name": "Slovenská krížovka",
  "short_name": "Krížovka",
- "description": "Slovak crossword for learners. A new puzzle every time.",
+ "description": "Slovak arrow-word crossword for learners. A new puzzle every time.",
  "lang": "sk",
  "start_url": "./",
  "scope": "./",

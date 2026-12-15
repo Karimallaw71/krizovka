@@ -1,1204 +1,1166 @@
 <!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B4EA2"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Slovenská krížovka</title>
-<meta name="claude:search" content="A playable Slovak crossword (krížovka) with simple clues for A2 learners. A new grid is built every time from over 300 everyday words: animals, food, household objects, clothes, verbs, nature, opposites, colors, numbers and a few Slovak places. Choose easy, medium or hard, pick a topic, and type into the grid; a wrong letter shakes. Switch on English hints and accent help, and download a printable worksheet with an answer key. Blue and red folk-band styling. Also known as a crossword puzzle in Slovak.">
+<meta name="claude:search" content="A Slovak arrow-word crossword (krížovka) for A2 learners. Clues sit inside the grid with arrows, many as emoji pictures. Tap letter tiles from a tray, place them in the grid and submit; three mistakes end the game and wrong letters shake. Choose easy, medium or hard, pick a topic, and switch on English hints. A new puzzle is built every time. Also known as a Swedish-style crossword or arrowword.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: flag-colour folk band across the top; masthead spelled out in crossword cells (the two
-   diacritic letters filled); play area = clue bar + grid on the left, scrolling clue lists on the
-   right (stacked on phones). */
+/* Layout: phone-shaped single column. Folk band, a slim top bar, three stats (score stars, mistakes,
+   puzzle number), the arrow-word grid with clue cells inside it, a clue caption, a tray of letter
+   tiles, and a swap / submit / hint row. Settings open in a sheet. */
 :root{
-  --bg:#EEF1F7; --surface:#FFFFFF; --ink:#0F1B3D; --muted:#56628A; --line:#C5CEE3;
-  --blue:#0B4EA2; --on-blue:#FFFFFF; --blue-soft:#D9E5F8; --sel-line:#9DB8E6; --cell-hover:#EAF1FC;
+  --bg:#EEF1F7; --surface:#FFFFFF; --ink:#0F1B3D; --muted:#56628A; --line:#C5CEE3; --blank:#F3F5FA;
+  --blue:#0B4EA2; --on-blue:#FFFFFF; --clue:#D9E6FA; --clue-ink:#12224F; --sel:#EAF1FC; --cur:#BCD3F6; --arrow:#8C99BA;
   --red:#D7263D; --on-red:#FFFFFF; --red-soft:#FBDDE1; --ok:#1B7F4B;
+  --tile-a:#FBE5AE; --tile-b:#F2CB7E; --tile-edge:#D9AE55; --tile-ink:#2A1E05; --gold:#F2A900; --star-off:#D3D9E8;
   --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
   --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  font-size:112.5%;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0B1226; --surface:#121B36; --ink:#E7ECFA; --muted:#97A3C6; --line:#2A3760;
-    --blue:#7FAEF5; --on-blue:#0B1226; --blue-soft:#1E2E5A; --sel-line:#3C5CA3; --cell-hover:#18264A;
-    --red:#FF7487; --on-red:#1A0A10; --red-soft:#4A1E2B; --ok:#59C98C; color-scheme:dark;
+    --bg:#0B1226; --surface:#121B36; --ink:#E7ECFA; --muted:#97A3C6; --line:#2A3760; --blank:#0E1730;
+    --blue:#7FAEF5; --on-blue:#0B1226; --clue:#1B2B57; --clue-ink:#DCE6FF; --sel:#18264A; --cur:#2B447F; --arrow:#6E7EA8;
+    --red:#FF7487; --on-red:#1A0A10; --red-soft:#4A1E2B; --ok:#59C98C;
+    --tile-a:#F3D58F; --tile-b:#E1B960; --tile-edge:#B88B2E; --tile-ink:#2A1E05; --gold:#F5C542; --star-off:#33426D; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0B1226; --surface:#121B36; --ink:#E7ECFA; --muted:#97A3C6; --line:#2A3760;
-  --blue:#7FAEF5; --on-blue:#0B1226; --blue-soft:#1E2E5A; --sel-line:#3C5CA3; --cell-hover:#18264A;
-  --red:#FF7487; --on-red:#1A0A10; --red-soft:#4A1E2B; --ok:#59C98C; color-scheme:dark;
+  --bg:#0B1226; --surface:#121B36; --ink:#E7ECFA; --muted:#97A3C6; --line:#2A3760; --blank:#0E1730;
+  --blue:#7FAEF5; --on-blue:#0B1226; --clue:#1B2B57; --clue-ink:#DCE6FF; --sel:#18264A; --cur:#2B447F; --arrow:#6E7EA8;
+  --red:#FF7487; --on-red:#1A0A10; --red-soft:#4A1E2B; --ok:#59C98C;
+  --tile-a:#F3D58F; --tile-b:#E1B960; --tile-edge:#B88B2E; --tile-ink:#2A1E05; --gold:#F5C542; --star-off:#33426D; color-scheme:dark;
 }
-
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--font-body);-webkit-text-size-adjust:100%}
-button{font-family:inherit}
-.band{display:block;width:100%;height:16px}
-.band .o1{fill:var(--blue)}
-.band .o2{fill:var(--red)}
-.band .o3{stroke:var(--line);stroke-width:1;fill:none}
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.4 var(--font-body);-webkit-text-size-adjust:100%}
+button,select{font-family:inherit;color:inherit}
+.band{display:block;width:100%;height:14px}
+.band .o1{fill:var(--blue)} .band .o2{fill:var(--red)} .band .o3{stroke:var(--line);stroke-width:1;fill:none}
 .wrap{
-  max-width:1240px;margin-inline:auto;padding-block:1.5rem 3rem;
+  max-width:31rem;margin-inline:auto;padding-block:.6rem 2rem;
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
-}
-
-/* masthead */
-.mast{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;margin-bottom:1.25rem}
-.titleblock{min-width:0}
-h1{margin:0 0 .6rem;display:flex;gap:3px;flex-wrap:nowrap}
-h1 span{
-  --m:clamp(2rem,9.5vw,3.1rem);
-  display:grid;place-items:center;width:var(--m);height:var(--m);
-  background:var(--surface);border:1px solid var(--line);border-radius:3px;
-  font:800 calc(var(--m)*.62)/1 var(--font-display);color:var(--ink);
-}
-h1 span.d{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
-.sub{margin:0;color:var(--muted);font-size:.95rem}
-.stats{display:flex;gap:1.75rem;align-items:flex-end}
-.stat{display:flex;flex-direction:column;gap:.15rem;min-width:5.5rem}
-.stat .k{font:600 .7rem var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-.stat .v{font:800 1.6rem/1.1 var(--font-display);font-variant-numeric:tabular-nums}
-.bar{display:block;height:3px;background:var(--line);margin-top:.25rem}
-.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s ease}
-
-/* options */
-.opts{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;margin-bottom:1.25rem}
-.tog{
-  display:inline-flex;align-items:center;gap:.55rem;padding:.45rem .8rem;border:1px solid var(--line);
-  background:var(--surface);color:var(--ink);font:600 .85rem var(--font-body);border-radius:6px;cursor:pointer;
-  touch-action:manipulation;
-}
-.tog::before{content:"";width:.9rem;height:.9rem;border:1.5px solid var(--muted);border-radius:3px}
-.tog[aria-pressed="true"]{border-color:var(--blue)}
-.tog[aria-pressed="true"]::before{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--surface)}
-.optnote{margin:0;color:var(--muted);font-size:.82rem}
-
-.toplbl{font:600 .85rem var(--font-body);color:var(--muted)}
-select{
-  font:600 .85rem var(--font-body);padding:.45rem .6rem;border:1px solid var(--line);background:var(--surface);
-  color:var(--ink);border-radius:6px;max-width:100%;
-}
-select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.btn .sm{display:none;font:500 .72rem var(--font-body);opacity:.85}
-.show-en .btn .sm{display:block}
-
-/* play area */
-.play{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
-.board{min-width:0}
-.now{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .75rem;align-items:center;
-  padding:.7rem .9rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;
-  margin-bottom:.75rem;min-height:4.6rem;
-}
-.now .dir{font:700 .72rem var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
-.now .q{font-weight:600}
-.now .len{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
-.now .en{color:var(--muted);font-size:.9rem}
-.nav{display:flex;gap:.35rem;grid-row:1 / span 3;grid-column:2}
-.ic{
-  width:2.4rem;height:2.4rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);
-  border-radius:6px;font:600 1.3rem/1 var(--font-body);cursor:pointer;touch-action:manipulation;
 }
 .en{display:none}
 .show-en .en{display:block}
 
-.gridwrap{position:relative;width:min(100%,calc(var(--n)*3.2rem))}
+/* top bar */
+.top{display:grid;grid-template-columns:2.8rem minmax(0,1fr) 2.8rem;align-items:center;margin-bottom:.4rem}
+h1{margin:0;text-align:center;font:800 1.45rem/1 var(--font-display);letter-spacing:.02em}
+.ib{width:2.8rem;height:2.8rem;border:0;background:transparent;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--muted);touch-action:manipulation}
+.ib svg{width:1.7rem;height:1.7rem;fill:currentColor}
+.ib.armed{color:var(--red)}
+.ib:focus-visible,.rb:focus-visible,.main:focus-visible,.t:focus-visible,.tog:focus-visible,.seg button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;text-align:center;margin-bottom:.6rem}
+.st{display:flex;flex-direction:column;align-items:center;gap:.2rem;min-width:0}
+.lab{font:800 1.2rem/1.1 var(--font-display)}
+.st .en{font-size:.72rem;color:var(--muted);margin-top:-.2rem}
+.st b{font:800 1.7rem/1 var(--font-display);font-variant-numeric:tabular-nums}
+.stars{display:flex;gap:3px;height:1.4rem}
+.star{width:1.4rem;height:1.4rem;background:linear-gradient(90deg,var(--gold) var(--f,0%),var(--star-off) var(--f,0%));
+  clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.mist{display:flex;gap:.5rem;height:1.9rem;align-items:center}
+.m{width:1.65rem;height:1.65rem;border:2.5px solid var(--muted);border-radius:50%;position:relative}
+.m.x{border-color:var(--red)}
+.m.x::before,.m.x::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:150%;background:var(--red);border-radius:2px}
+.m.x::before{transform:translate(-50%,-50%) rotate(45deg)}
+.m.x::after{transform:translate(-50%,-50%) rotate(-45deg)}
+
+/* grid */
 #grid{
-  display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;width:100%;
-  container-type:inline-size;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:1px;width:100%;
+  background:var(--line);border:2px solid var(--blue);container-type:inline-size;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
 }
-.blank{aspect-ratio:1}
-.cell{
-  position:relative;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;
-  background:var(--surface);border:1px solid var(--line);border-radius:2px;
+.cell{position:relative;aspect-ratio:1;background:var(--surface);display:grid;place-items:center;min-width:0}
+.cell.blank{background:var(--blank)}
+.cell.l{cursor:pointer}
+.cell.l.sel{background:var(--sel)}
+.cell.l.cur{background:var(--cur)}
+.cell .ch{font:800 11px/1 var(--font-body);font-size:calc(100cqw / var(--c) * .56);color:var(--ink)}
+.cell.solved .ch{color:var(--ink)}
+.cell.pop .ch{animation:pop .45s ease-out}
+.cell .tile{
+  position:absolute;inset:9%;border-radius:12%;display:grid;place-items:center;
+  background:linear-gradient(180deg,var(--tile-a),var(--tile-b));border:1px solid var(--tile-edge);
+  box-shadow:0 2px 0 var(--tile-edge);color:var(--tile-ink);
+  font:800 12px/1 var(--font-body);font-size:calc(100cqw / var(--c) * .5);
 }
-.cell .n{
-  position:absolute;top:2px;left:3px;font-style:normal;font-weight:600;line-height:1;color:var(--muted);
-  font-size:max(8px,calc(100cqw / var(--n) * .29));
-}
-.cell .l{
-  font:700 clamp(13px,4.6vw,26px)/1 var(--font-body);color:var(--ink);
-  font-size:calc(100cqw / var(--n) * .64);
-}
-@media (hover:hover){ .cell:hover{background:var(--cell-hover)} }
-.cell.sel{background:var(--blue-soft);border-color:var(--sel-line)}
-.cell.bad{background:var(--red-soft)}
-.cell.bad .l{color:var(--red)}
-.cell.rev::after{content:"";position:absolute;right:3px;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--muted)}
-.cell.cur{background:var(--blue);border-color:var(--blue)}
-.cell.cur .l,.cell.cur .n{color:var(--on-blue)}
-.cell.cur.bad{background:var(--red);border-color:var(--red)}
-.cell.cur.bad .l,.cell.cur.bad .n{color:var(--on-red)}
-#grid.done .cell{border-color:var(--ok)}
-#grid.done .cell .l{color:var(--ok)}
-#sink{
-  position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;
-  font-size:16px;pointer-events:none;caret-color:transparent;background:transparent;
-}
-
-.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
-.btn{
-  font:600 .9rem var(--font-body);padding:.6rem .95rem;border:1px solid var(--line);background:var(--surface);
-  color:var(--ink);border-radius:6px;cursor:pointer;touch-action:manipulation;
-}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
-.btn.warn{border-color:var(--red);color:var(--red)}
-@media (hover:hover){ .btn:hover,.ic:hover,.tog:hover{border-color:var(--blue)} .btn.warn:hover{border-color:var(--red)} }
-.btn:focus-visible,.ic:focus-visible,.tog:focus-visible,.clue:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-#status{min-height:1.5rem;margin:.75rem 0 0;font-weight:600}
-.help{margin:.5rem 0 0;color:var(--muted);font-size:.85rem;max-width:60ch}
-.win{margin-top:1rem;padding:1rem 1.1rem;background:var(--surface);border:1px solid var(--ok);border-radius:6px}
-.win h2{margin:0 0 .25rem;font:800 1.4rem var(--font-display);color:var(--ok)}
-.win p{margin:0 0 .75rem}
-
-/* clues */
-.clues-col{min-width:0}
-.cl{margin-bottom:1.5rem}
-h2.ch{margin:0 0 .4rem;font:800 1.15rem var(--font-display);display:flex;gap:.5rem;align-items:baseline}
-h2.ch span{color:var(--blue)}
-.cl ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.cl li{border-bottom:1px solid var(--line)}
-.clue{
-  display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.4rem;width:100%;text-align:left;background:none;
-  border:0;border-left:3px solid transparent;padding:.55rem .6rem;color:var(--ink);font:inherit;cursor:pointer;
-  touch-action:manipulation;
-}
-.clue .num{font:800 1rem var(--font-display);color:var(--blue);font-variant-numeric:tabular-nums}
-.clue .len{color:var(--muted);font-variant-numeric:tabular-nums}
-.clue .en{color:var(--muted);font-size:.85rem}
-.clue.active{background:var(--blue-soft);border-left-color:var(--blue)}
-.clue.filled .q{color:var(--muted)}
-@media (hover:hover){ .clue:hover{background:var(--cell-hover)} .clue.active:hover{background:var(--blue-soft)} }
-
-@media (min-width:900px){
-  .play{grid-template-columns:minmax(0,41.6rem) minmax(0,1fr);gap:2.5rem;align-items:stretch}
-  .clues-col{position:relative;min-height:22rem}
-  .clues-inner{position:absolute;inset:0;overflow-y:auto;padding-right:.5rem}
-}
-/* larger type */
-.sub{font-size:1.05rem}
-.stat .v{font-size:1.75rem}
-.tog,.toplbl,select{font-size:.95rem}
-.optnote{font-size:.92rem}
-.now .q{font-size:1.15rem}
-.now .en{font-size:.98rem}
-.btn{font-size:1rem;padding:.65rem 1.05rem}
-.help{font-size:.95rem}
-#status{font-size:1.05rem}
-h2.ch{font-size:1.3rem}
-.clue{font-size:1.05rem}
-.clue .en{font-size:.95rem}
-.clue .num{font-size:1.1rem}
-
-/* level selector */
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
-.seg button{
-  font:700 1rem var(--font-body);padding:.5rem 1.05rem;border:0;border-right:1px solid var(--line);
-  background:transparent;color:var(--ink);cursor:pointer;text-align:center;touch-action:manipulation;
-}
-.seg button:last-child{border-right:0}
-.seg button[aria-pressed="true"]{background:var(--blue);color:var(--on-blue)}
-.seg button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
-.seg .sm{display:none;font:500 .72rem var(--font-body);opacity:.85}
-.show-en .seg .sm{display:block}
-.modedesc{margin:-.5rem 0 1.1rem;color:var(--muted);font-size:.98rem;max-width:62ch}
-.modedesc .en{font-size:.9rem}
-
-/* wrong letter */
+.cell.wrong .tile{background:var(--red-soft);border-color:var(--red);color:var(--red);box-shadow:0 2px 0 var(--red);animation:shake .5s ease-in-out 2}
+.cell.clue{background:var(--clue);color:var(--clue-ink);z-index:1}
+.one,.half{display:grid;place-items:center;text-align:center;padding:2px 3px;min-width:0;cursor:pointer}
+.one{position:absolute;inset:0}
+.half{position:absolute;left:0;right:0;height:50%;overflow:hidden}
+.half.a{top:0}
+.half.d{bottom:0;border-top:1px solid var(--arrow)}
+.one.on,.half.on{background:var(--cur)}
+.txt{font:700 9px/1.05 var(--font-body);font-size:calc(100cqw / var(--c) * .2 * var(--k,1));text-transform:uppercase;overflow-wrap:break-word;word-break:normal;hyphens:manual;max-width:100%}
+.half .txt{font-size:calc(100cqw / var(--c) * .165 * var(--k,1))}
+.one.a{padding-right:7px}.one.d{padding-bottom:7px}
+.half.a{padding-right:7px}.half.d{padding-bottom:6px}
+.emo{font:20px/1 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;font-size:calc(100cqw / var(--c) * .56)}
+.half .emo{font-size:calc(100cqw / var(--c) * .32)}
+.ar,.ad{position:absolute;width:0;height:0;pointer-events:none}
+.ar{right:0;top:50%;transform:translateY(-50%);border-left:6px solid var(--arrow);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.ad{bottom:0;left:50%;transform:translateX(-50%);border-top:6px solid var(--arrow);border-left:5px solid transparent;border-right:5px solid transparent}
+.cell.clue .half.a .ar{top:50%}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 @keyframes shake{
   0%,100%{transform:translateX(0) rotate(0)}
-  12%{transform:translateX(-5px) rotate(-3deg)}
-  28%{transform:translateX(5px) rotate(3deg)}
-  44%{transform:translateX(-4px) rotate(-2deg)}
-  60%{transform:translateX(4px) rotate(2deg)}
+  12%{transform:translateX(-5px) rotate(-4deg)}
+  28%{transform:translateX(5px) rotate(4deg)}
+  44%{transform:translateX(-4px) rotate(-3deg)}
+  60%{transform:translateX(4px) rotate(3deg)}
   76%{transform:translateX(-2px)}
   90%{transform:translateX(2px)}
 }
-.cell.shake{animation:shake .5s ease-in-out 2;z-index:1}
-@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+
+/* caption */
+.cap{min-height:3.3rem;margin-top:.55rem;padding:.55rem .8rem;border-radius:.6rem;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:.1rem}
+.cap .q{font-weight:700;font-size:1.08rem}
+.cap .q .emo{font-size:1.25rem;margin-right:.35rem;vertical-align:-.1em}
+.cap .m2{color:var(--muted);font-size:.9rem}
+
+/* tray */
+.tray{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5rem;min-height:4.1rem;margin:.7rem 0 .6rem}
+.t{
+  width:clamp(2.4rem,12vw,3.2rem);aspect-ratio:1;border:1px solid var(--tile-edge);border-radius:.55rem;
+  background:linear-gradient(180deg,var(--tile-a),var(--tile-b));color:var(--tile-ink);
+  font:800 clamp(1.4rem,7vw,1.9rem)/1 var(--font-body);box-shadow:0 3px 0 var(--tile-edge),0 5px 10px rgba(0,0,0,.12);
+  cursor:pointer;touch-action:manipulation;transition:transform .12s;
+}
+.t.sel{transform:translateY(-6px);outline:3px solid var(--blue);outline-offset:2px}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:.2rem .15rem}
+.plus{
+  width:clamp(2.4rem,12vw,3.2rem);aspect-ratio:1;border:0;border-radius:.55rem;background:var(--blank);
+  color:var(--muted);font:600 1.8rem/1 var(--font-body);cursor:pointer;touch-action:manipulation;
+}
+.plus:disabled{opacity:.4;cursor:default}
+
+/* actions */
+.acts{display:flex;align-items:center;gap:.8rem}
+.rb{position:relative;flex:none;width:3.7rem;height:3.7rem;border-radius:50%;border:2px solid var(--blue);background:var(--surface);color:var(--blue);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.rb svg{width:1.7rem;height:1.7rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rb:disabled{opacity:.4;cursor:default}
+.badge{position:absolute;top:-.4rem;right:-.4rem;min-width:1.45rem;height:1.45rem;padding:0 .3rem;border-radius:999px;background:var(--blue);color:var(--on-blue);font:800 .8rem/1.45rem var(--font-body);font-style:normal;text-align:center}
+.main{
+  flex:1;min-width:0;min-height:3.5rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--red);
+  font:800 1.15rem/1.1 var(--font-body);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;
+}
+.main small{font:600 .72rem/1.1 var(--font-body);opacity:.85}
+.main.go{background:var(--red);border-color:var(--red);color:var(--on-red);box-shadow:0 3px 10px rgba(215,38,61,.35)}
+.main[aria-disabled="true"]{cursor:default}
+
+/* overlays */
+[hidden]{display:none!important}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:rgba(10,16,40,.58)}
+.sheet{width:100%;max-width:26rem;max-height:92vh;overflow:auto;background:var(--surface);border-radius:1rem;padding:1.2rem;display:flex;flex-direction:column;gap:1rem;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.sheet h2{margin:0;font:800 1.5rem/1.1 var(--font-display)}
+.sheet .sub{margin:0;color:var(--muted);font-size:.95rem}
+.fld{display:flex;flex-direction:column;gap:.45rem}
+.fld>.fl{font:700 .8rem var(--font-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:.6rem;overflow:hidden}
+.seg button{flex:1;font:700 1rem var(--font-body);padding:.65rem .4rem;border:0;border-right:1px solid var(--line);background:transparent;cursor:pointer;touch-action:manipulation}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--blue);color:var(--on-blue)}
+select{font:600 1rem var(--font-body);padding:.65rem .7rem;border:1px solid var(--line);background:var(--surface);border-radius:.6rem;width:100%}
+.tog{display:flex;align-items:center;gap:.7rem;padding:.65rem .8rem;border:1px solid var(--line);background:var(--surface);border-radius:.6rem;cursor:pointer;font:600 1rem var(--font-body);text-align:left;touch-action:manipulation}
+.tog::before{content:"";flex:none;width:1.1rem;height:1.1rem;border:2px solid var(--muted);border-radius:4px}
+.tog[aria-pressed="true"]::before{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--surface)}
+.btn{font:700 1rem var(--font-body);padding:.75rem 1rem;border:1px solid var(--line);background:var(--surface);border-radius:.6rem;cursor:pointer;touch-action:manipulation}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}
+.row .btn{flex:1;min-width:8rem}
+.bigstars{display:flex;gap:.4rem;justify-content:center;margin:.2rem 0}
+.bigstars .star{width:2.6rem;height:2.6rem}
+.endtxt{text-align:center;margin:0;font-size:1.05rem}
+@media (max-height:820px){
+  .top{margin-bottom:0}
+  h1{font-size:1.3rem}
+  .lab{font-size:1rem}
+  .st b{font-size:1.4rem}
+  .st .en{display:none!important}
+  .stars{height:1.15rem}.star{width:1.15rem;height:1.15rem}
+  .mist{height:1.5rem}.m{width:1.4rem;height:1.4rem}
+  .stats{margin-bottom:.45rem}
+  .cap{min-height:2.8rem;padding:.35rem .7rem;margin-top:.45rem}
+  .cap .q{font-size:1rem}
+  .tray{margin:.5rem 0 .4rem;min-height:3.6rem}
+  .main{min-height:3.1rem}
+  .rb{width:3.3rem;height:3.3rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 
 <svg class="band" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id="folk" width="32" height="16" patternUnits="userSpaceOnUse">
-      <path class="o1" d="M16 1 L27 8 L16 15 L5 8 Z"/>
-      <path class="o2" d="M16 5 L21 8 L16 11 L11 8 Z"/>
-      <path class="o3" d="M0 8 H3 M29 8 H32"/>
+    <pattern id="folk" width="32" height="14" patternUnits="userSpaceOnUse">
+      <path class="o1" d="M16 1 L26 7 L16 13 L6 7 Z"/>
+      <path class="o2" d="M16 4.5 L20.5 7 L16 9.5 L11.5 7 Z"/>
+      <path class="o3" d="M0 7 H4 M28 7 H32"/>
     </pattern>
   </defs>
-  <rect width="100%" height="16" fill="url(#folk)"/>
+  <rect width="100%" height="14" fill="url(#folk)"/>
 </svg>
 
-<div class="wrap" id="wrap">
-  <header class="mast">
-    <div class="titleblock">
-      <h1 aria-label="Krížovka"><span aria-hidden="true">K</span><span aria-hidden="true">R</span><span class="d" aria-hidden="true">Í</span><span class="d" aria-hidden="true">Ž</span><span aria-hidden="true">O</span><span aria-hidden="true">V</span><span aria-hidden="true">K</span><span aria-hidden="true">A</span></h1>
-      <p class="sub" id="sub"></p>
-    </div>
-    <div class="stats">
-      <div class="stat"><span class="k">Čas</span><span class="v" id="time">00:00</span></div>
-      <div class="stat"><span class="k">Písmená</span><span class="v" id="prog">0 / 0</span><span class="bar"><i id="bar"></i></span></div>
-    </div>
+<div class="wrap" id="wrap" lang="sk">
+  <header class="top">
+    <button type="button" class="ib" id="bNew" aria-label="Nová krížovka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 7.5 10.8h-2.2A6 6 0 1 1 12 6c1.7 0 3.2.7 4.3 1.8L13 11h8V3l-2.7 2.7A9.9 9.9 0 0 0 12 4z"/></svg></button>
+    <h1>Krížovka</h1>
+    <button type="button" class="ib" id="bSet" aria-label="Nastavenia"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M0.00,-10.50 L2.05,-10.30 L3.06,-7.39 L4.44,-6.65 L7.42,-7.42 L8.73,-5.83 L7.39,-3.06 L7.85,-1.56 L10.50,0.00 L10.30,2.05 L7.39,3.06 L6.65,4.44 L7.42,7.42 L5.83,8.73 L3.06,7.39 L1.56,7.85 L0.00,10.50 L-2.05,10.30 L-3.06,7.39 L-4.44,6.65 L-7.42,7.42 L-8.73,5.83 L-7.39,3.06 L-7.85,1.56 L-10.50,0.00 L-10.30,-2.05 L-7.39,-3.06 L-6.65,-4.44 L-7.42,-7.42 L-5.83,-8.73 L-3.06,-7.39 L-1.56,-7.85 Z M-3.4,0 a3.4,3.4 0 1 0 6.8,0 a3.4,3.4 0 1 0 -6.8,0 Z"/></svg></button>
   </header>
 
-  <div class="opts">
-    <span class="toplbl">Úroveň · Level</span>
-    <div class="seg" id="seg" role="group" aria-label="Úroveň">
-      <button type="button" data-mode="easy" aria-pressed="false"><span class="lbl">Ľahká</span><small class="sm">Easy</small></button>
-      <button type="button" data-mode="medium" aria-pressed="true"><span class="lbl">Stredná</span><small class="sm">Medium</small></button>
-      <button type="button" data-mode="hard" aria-pressed="false"><span class="lbl">Ťažká</span><small class="sm">Hard</small></button>
+  <section class="stats" aria-label="Stav hry">
+    <div class="st"><span class="lab">Skóre</span><span class="en">Score</span><div class="stars" id="stars" aria-hidden="true"><i class="star"></i><i class="star"></i><i class="star"></i></div><b id="score">0</b></div>
+    <div class="st"><span class="lab">Chyby</span><span class="en">Mistakes</span><div class="mist" id="mist" aria-label="Chyby"><i class="m"></i><i class="m"></i><i class="m"></i></div></div>
+    <div class="st"><span class="lab">Hra</span><span class="en">Puzzle</span><b id="pno">1</b></div>
+  </section>
+
+  <div id="grid" role="grid" aria-label="Krížovka"></div>
+
+  <div class="cap" id="cap" aria-live="polite"></div>
+
+  <div class="tray" id="tray" role="group" aria-label="Písmená"></div>
+
+  <div class="acts">
+    <button type="button" class="rb" id="bSwap" aria-label="Vymeniť písmená"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg><i class="badge" id="swapN">1</i></button>
+    <button type="button" class="main" id="bMain" aria-disabled="true"><span id="mainL">Vložiť písmená</span><small class="en" id="mainE">Place letters</small></button>
+    <button type="button" class="rb" id="bHint" aria-label="Pomôcka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><i class="badge" id="hintN">2</i></button>
+  </div>
+</div>
+
+<div class="ov" id="ovSet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
+    <h2 id="setT">Nastavenia</h2>
+    <div class="fld"><span class="fl">Úroveň · Level</span>
+      <div class="seg" id="seg" role="group" aria-label="Úroveň">
+        <button type="button" data-mode="easy" aria-pressed="false">Ľahká</button>
+        <button type="button" data-mode="medium" aria-pressed="true">Stredná</button>
+        <button type="button" data-mode="hard" aria-pressed="false">Ťažká</button>
+      </div>
+      <p class="sub" id="modeDesc"></p>
+    </div>
+    <div class="fld"><label class="fl" for="topic">Téma · Topic</label><select id="topic"></select></div>
+    <button type="button" class="tog" id="tEn" aria-pressed="true">Anglické nápovedy · English hints</button>
+    <div class="row">
+      <button type="button" class="btn primary" id="setNew">Nová krížovka · New puzzle</button>
+      <button type="button" class="btn" id="setClose">Zavrieť · Close</button>
     </div>
   </div>
-  <p class="modedesc"><span id="modeDesc"></span><span class="en" id="modeDescEn"></span></p>
+</div>
 
-  <div class="opts">
-    <button type="button" class="tog" id="tEn" aria-pressed="true">Anglické nápovedy · English hints</button>
-    <button type="button" class="tog" id="tLen" aria-pressed="true">Pomoc s diakritikou · Accent help</button>
-    <button type="button" class="tog" id="tInst" aria-pressed="true">Okamžitá oprava · Instant check</button>
-    <label class="toplbl" for="topic">Téma · Topic</label>
-    <select id="topic"></select>
-    <p class="optnote">Pomoc s diakritikou: napíš s a hra doplní š.</p>
+<div class="ov" id="ovEnd" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="endT">
+    <h2 id="endT"></h2>
+    <div class="bigstars" id="endStars" aria-hidden="true"><i class="star"></i><i class="star"></i><i class="star"></i></div>
+    <p class="endtxt" id="endTxt"></p>
+    <div class="row" id="endBtns"></div>
   </div>
-
-  <main class="play">
-    <section class="board">
-      <div class="now" id="now">
-        <div>
-          <div class="dir" id="nowDir"></div>
-          <div class="q" id="nowQ"></div>
-          <div class="en" id="nowEn"></div>
-        </div>
-        <div class="nav">
-          <button type="button" class="ic" id="prev" aria-label="Predchádzajúce heslo">‹</button>
-          <button type="button" class="ic" id="next" aria-label="Ďalšie heslo">›</button>
-        </div>
-      </div>
-
-      <div class="gridwrap" id="gridwrap">
-        <div id="grid" role="grid" aria-label="Krížovka"></div>
-        <input id="sink" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Zadaj písmeno do označeného políčka">
-      </div>
-
-      <div class="actions">
-        <button type="button" class="btn primary" id="bCheck"><span class="lbl">Skontrolovať</span><small class="sm">Check</small></button>
-        <button type="button" class="btn" id="bLetter"><span class="lbl">Odhaliť písmeno</span><small class="sm">Reveal letter</small></button>
-        <button type="button" class="btn" id="bWord"><span class="lbl">Odhaliť slovo</span><small class="sm">Reveal word</small></button>
-        <button type="button" class="btn" id="bNew"><span class="lbl">Nová krížovka</span><small class="sm">New puzzle</small></button>
-        <button type="button" class="btn" id="bDl" hidden><span class="lbl">Stiahnuť na tlač</span><small class="sm">Download to print</small></button>
-      </div>
-      <p id="status" role="status" aria-live="polite"></p>
-      <p class="help">Klikni na políčko a píš. Medzerník alebo druhé kliknutie prepne smer, šípky sa pohybujú po mriežke a Tab skočí na ďalšie heslo. Bodka v rohu značí odhalené písmeno.</p>
-      <p class="help en">Click a cell and type. Space or a second click switches direction, arrows move around the grid, Tab jumps to the next clue. A dot in the corner marks a revealed letter.</p>
-
-      <section class="win" id="win" hidden>
-        <h2>Hotovo!</h2>
-        <p id="winText"></p>
-        <button type="button" class="btn" id="bAgain">Ďalšia krížovka</button>
-      </section>
-    </section>
-
-    <section class="clues-col">
-      <div class="clues-inner" id="cl">
-        <div class="cl"><h2 class="ch">Vodorovne <span aria-hidden="true">→</span></h2><ol id="cA"></ol></div>
-        <div class="cl"><h2 class="ch">Zvisle <span aria-hidden="true">↓</span></h2><ol id="cD"></ol></div>
-      </div>
-    </section>
-  </main>
 </div>
 
 <script>
 (function(){
 'use strict';
-const $ = id => document.getElementById(id);
-const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
-const isLetter = ch => /^\p{L}$/u.test(ch);
-const pl = (n,f) => n===1 ? f[0] : (n>=2 && n<=4 ? f[1] : f[2]);
-const fmt = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const $=id=>document.getElementById(id);
+const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const pl=(n,f)=>n===1?f[0]:(n>=2&&n<=4?f[1]:f[2]);
 
 /*GEN-START*/
-const POOL = [
- /* zvierata */
- ["PES","zvierata","Domáce zviera. Hovorí „hav“.","A pet animal. It says woof."],
- ["MAČKA","zvierata","Domáce zviera. Hovorí „mňau“.","A pet animal. It says meow."],
- ["KÔŇ","zvierata","Veľké zviera. Ľudia na ňom jazdia.","A big animal. People ride it."],
- ["KRAVA","zvierata","Zviera na farme. Dáva mlieko.","A farm animal. It gives milk."],
- ["OVCA","zvierata","Zviera s vlnou. Hovorí „bé“.","An animal with wool. It says baa."],
- ["KOZA","zvierata","Zviera s rohmi. Dáva mlieko.","An animal with horns. It gives milk."],
- ["SLIEPKA","zvierata","Zviera na farme. Znáša vajcia.","A farm animal. It lays eggs."],
- ["HUSA","zvierata","Veľký vták s dlhým krkom. Žije na farme.","A big bird with a long neck. It lives on a farm."],
- ["SLON","zvierata","Veľké zviera s dlhým nosom.","A huge animal with a long nose."],
- ["LEV","zvierata","Veľká mačka. Je to kráľ zvierat.","A big cat. The king of the animals."],
- ["TIGER","zvierata","Veľká mačka s pruhmi.","A big cat with stripes."],
- ["MEDVEĎ","zvierata","Veľké hnedé zviera. V zime spí.","A big brown animal. It sleeps in winter."],
- ["VLK","zvierata","Divoký pes z lesa. V noci vyje.","A wild dog from the forest. It howls at night."],
- ["LIŠKA","zvierata","Zviera z lesa s červenou srsťou.","A forest animal with red fur."],
- ["ZAJAC","zvierata","Má dlhé uši a rád je mrkvu.","It has long ears and likes carrots."],
- ["MYŠ","zvierata","Malé zviera. Mačka ho chytá.","A small animal. The cat catches it."],
- ["RYBA","zvierata","Žije vo vode. Má plutvy.","It lives in water. It has fins."],
- ["ŽABA","zvierata","Skáče a žije pri vode. Hovorí „kvak“.","It jumps and lives near water. It says ribbit."],
- ["HAD","zvierata","Dlhé zviera bez nôh.","A long animal without legs."],
- ["VTÁK","zvierata","Má krídla a lieta. Spieva.","It has wings and flies. It sings."],
- ["SOVA","zvierata","Nočný vták s veľkými očami.","A night bird with big eyes."],
- ["VČELA","zvierata","Malý hmyz. Robí med.","A small insect. It makes honey."],
- ["MÚCHA","zvierata","Malý hmyz. Bzučí v izbe.","A small insect. It buzzes in the room."],
- ["PAVÚK","zvierata","Má osem nôh a robí sieť.","It has eight legs and makes a web."],
- ["OPICA","zvierata","Lezie po stromoch a rada je banány.","It climbs trees and likes bananas."],
- ["ŽIRAFA","zvierata","Zviera s veľmi dlhým krkom.","An animal with a very long neck."],
- ["KROKODÍL","zvierata","Veľké zviera s ostrými zubami. Žije pri rieke.","A big animal with sharp teeth. It lives by the river."],
- ["SLIMÁK","zvierata","Malé zviera s domčekom na chrbte.","A small animal with a house on its back."],
- ["MOTÝĽ","zvierata","Hmyz s farebnými krídlami.","An insect with colorful wings."],
- ["HOLUB","zvierata","Sivý vták. Žije v meste.","A grey bird. It lives in the city."],
- ["VEVERIČKA","zvierata","Malé zviera s chvostom. Lezie po stromoch.","A small animal with a tail. It climbs trees."],
- ["DELFÍN","zvierata","Múdre zviera z mora. Skáče z vody.","A clever sea animal. It jumps out of the water."],
- /* jedlo */
- ["MLIEKO","jedlo","Biely nápoj. Dáva ho krava.","A white drink. The cow gives it."],
- ["VODA","jedlo","Pijeme ju. Nemá farbu.","We drink it. It has no color."],
- ["ČAJ","jedlo","Teplý nápoj. Pijeme ho s citrónom.","A hot drink. We drink it with lemon."],
- ["KÁVA","jedlo","Hnedý teplý nápoj. Pijeme ju ráno.","A brown hot drink. We drink it in the morning."],
- ["ŠŤAVA","jedlo","Nápoj z ovocia.","A drink made from fruit."],
- ["JABLKO","jedlo","Ovocie. Je červené alebo zelené.","A fruit. It is red or green."],
- ["HRUŠKA","jedlo","Sladké ovocie. Je zelené alebo žlté.","A sweet fruit. It is green or yellow."],
- ["BANÁN","jedlo","Žlté ovocie. Má kôru.","A yellow fruit. It has a peel."],
- ["POMARANČ","jedlo","Oranžové ovocie.","An orange fruit."],
- ["CITRÓN","jedlo","Žlté ovocie. Je veľmi kyslé.","A yellow fruit. It is very sour."],
- ["SLIVKA","jedlo","Malé fialové ovocie.","A small purple fruit."],
- ["JAHODA","jedlo","Malé červené ovocie. Je sladké.","A small red fruit. It is sweet."],
- ["HROZNO","jedlo","Malé ovocie v strapci. Robí sa z neho víno.","Small fruit in a bunch. Wine is made from it."],
- ["MRKVA","jedlo","Oranžová zelenina. Zajac ju rád je.","An orange vegetable. Rabbits like it."],
- ["ZEMIAK","jedlo","Zelenina. Robia sa z neho hranolky.","A vegetable. Fries are made from it."],
- ["PARADAJKA","jedlo","Červená zelenina do šalátu.","A red vegetable for salad."],
- ["UHORKA","jedlo","Zelená zelenina do šalátu.","A green vegetable for salad."],
- ["CIBUĽA","jedlo","Zelenina. Keď ju krájame, plačeme.","A vegetable. We cry when we cut it."],
- ["ČESNAK","jedlo","Silno vonia. Dáva sa do jedla.","It smells strong. We put it in food."],
- ["SYR","jedlo","Žltá potravina z mlieka.","A yellow food made from milk."],
- ["MASLO","jedlo","Žltá potravina z mlieka. Dáme ho na chlieb.","A yellow food from milk. We put it on bread."],
- ["VAJCE","jedlo","Sliepka ho znáša. Môže byť varené.","The hen lays it. It can be boiled."],
- ["MÄSO","jedlo","Potravina od zvierat. Napríklad kuracie.","Food from animals. For example chicken."],
- ["RYŽA","jedlo","Malé biele zrnká. Je to príloha.","Small white grains. A side dish."],
- ["CUKOR","jedlo","Biely a sladký. Dáme ho do čaju.","White and sweet. We put it in tea."],
- ["SOĽ","jedlo","Biela a slaná. Dáme ju do jedla.","White and salty. We put it in food."],
- ["POLIEVKA","jedlo","Teplé jedlo v tanieri. Jeme sa lyžicou.","A hot dish in a bowl. We eat it with a spoon."],
- ["TORTA","jedlo","Sladké jedlo na narodeniny.","A sweet food for birthdays."],
- ["ZMRZLINA","jedlo","Studený sladký dezert. Jeme ju v lete.","A cold sweet dessert. We eat it in summer."],
- ["ČOKOLÁDA","jedlo","Hnedá a sladká. Deti ju majú rady.","Brown and sweet. Children love it."],
- ["ŠALÁT","jedlo","Jedlo zo zeleniny. Je studené.","A dish of vegetables. It is cold."],
- ["PIZZA","jedlo","Okrúhle talianske jedlo so syrom a paradajkami.","A round Italian dish with cheese and tomatoes."],
- ["RAŇAJKY","jedlo","Jedlo, ktoré jeme ráno.","The meal we eat in the morning."],
- ["OBED","jedlo","Jedlo, ktoré jeme uprostred dňa.","The meal we eat in the middle of the day."],
- ["VEČERA","jedlo","Jedlo, ktoré jeme večer.","The meal we eat in the evening."],
- ["MED","jedlo","Sladká žltá vec. Robia ju včely.","A sweet yellow thing. Bees make it."],
- ["LYŽICA","jedlo","Jeme sa ňou polievka.","We eat soup with it."],
- ["VIDLIČKA","jedlo","Jeme sa ňou mäso. Má hroty.","We eat meat with it. It has prongs."],
- ["NÔŽ","jedlo","Je ostrý. Krájame ním.","It is sharp. We cut with it."],
- ["TANIER","jedlo","Dáme naň jedlo.","We put food on it."],
- ["POHÁR","jedlo","Pijeme z neho vodu.","We drink water from it."],
- ["FĽAŠA","jedlo","Je v nej voda alebo džús.","It has water or juice inside."],
- ["HRANOLKY","jedlo","Smažené kúsky zemiakov.","Fried pieces of potato."],
- ["KOLÁČ","jedlo","Sladké pečivo. Môže mať mak.","Sweet pastry. It can have poppy seeds."],
- ["PALAČINKA","jedlo","Tenký sladký placok. Dáme naň džem.","A thin sweet pancake. We put jam on it."],
- ["HUBA","jedlo","Rastie v lese. Niektoré sa dajú jesť.","It grows in the forest. Some can be eaten."],
- ["PIVO","jedlo","Žltý nápoj s penou. Pijú ho dospelí.","A yellow drink with foam. Adults drink it."],
- ["VÍNO","jedlo","Nápoj z hrozna. Môže byť biele alebo červené.","A drink from grapes. It can be white or red."],
- ["OVOCIE","jedlo","Jablko a banán sú ...","Apple and banana are ..."],
- ["ZELENINA","jedlo","Mrkva a uhorka sú ...","Carrot and cucumber are ..."],
- /* dom a veci */
- ["DOM","dom","Bývame v ňom. Má strechu a okná.","We live in it. It has a roof and windows."],
- ["BYT","dom","Bývame v ňom v paneláku.","We live in it in an apartment block."],
- ["IZBA","dom","Časť bytu. Napríklad spálňa.","Part of a flat. For example a bedroom."],
- ["KUCHYŇA","dom","Izba, kde varíme.","The room where we cook."],
- ["KÚPEĽŇA","dom","Izba, kde sa umývame.","The room where we wash."],
- ["STÔL","dom","Jeme pri ňom alebo píšeme na ňom.","We eat at it or write on it."],
- ["STOLIČKA","dom","Sedíme na nej.","We sit on it."],
- ["POSTEĽ","dom","Spíme v nej.","We sleep in it."],
- ["SKRINA","dom","Sú v nej šaty.","Clothes are in it."],
- ["OKNO","dom","Je v stene. Je zo skla.","It is in the wall. It is made of glass."],
- ["DVERE","dom","Cez ne vchádzame do izby.","We enter the room through them."],
- ["STENA","dom","Izba ich má štyri.","A room has four of them."],
- ["STROP","dom","Je nad nami v izbe.","It is above us in the room."],
- ["PODLAHA","dom","Chodíme po nej.","We walk on it."],
- ["ZÁHRADA","dom","Je pri dome. Rastú v nej kvety.","It is by the house. Flowers grow in it."],
- ["LAMPA","dom","Svieti, keď je tma.","It shines when it is dark."],
- ["KOBEREC","dom","Leží na podlahe.","It lies on the floor."],
- ["ZRKADLO","dom","Pozeráme sa doň. Vidíme seba.","We look in it. We see ourselves."],
- ["HODINY","dom","Ukazujú čas.","They show the time."],
- ["TELEVÍZOR","dom","Pozeráme naň filmy.","We watch films on it."],
- ["POČÍTAČ","dom","Pracujeme na ňom. Má klávesnicu.","We work on it. It has a keyboard."],
- ["TELEFÓN","dom","Voláme ním.","We make calls with it."],
- ["KNIHA","dom","Čítame ju. Má stránky.","We read it. It has pages."],
- ["ZOŠIT","dom","Píšeme doň v škole.","We write in it at school."],
- ["PERO","dom","Píšeme ním.","We write with it."],
- ["CERUZKA","dom","Píšeme ňou. Dá sa zmazať.","We write with it. It can be erased."],
- ["TAŠKA","dom","Nosíme v nej veci do školy.","We carry things to school in it."],
- ["KĽÚČ","dom","Otvárame ním dvere.","We open the door with it."],
- ["PENAŽENKA","dom","Sú v nej peniaze.","Money is in it."],
- ["DÁŽDNIK","dom","Chráni nás pred dažďom.","It protects us from the rain."],
- ["OKULIARE","dom","Nosíme ich, keď zle vidíme.","We wear them when we see badly."],
- ["AUTO","dom","Jazdíme v ňom po ceste.","We drive in it on the road."],
- ["BICYKEL","dom","Má dve kolesá a pedále.","It has two wheels and pedals."],
- ["VLAK","dom","Jazdí po koľajniciach.","It runs on rails."],
- ["AUTOBUS","dom","Veľké auto pre veľa ľudí.","A big vehicle for many people."],
- ["LIETADLO","dom","Letí vysoko vo vzduchu.","It flies high in the air."],
- ["LOĎ","dom","Plaví sa po mori.","It sails on the sea."],
- ["CESTA","dom","Jazdia po nej autá.","Cars drive on it."],
- ["ŠKOLA","dom","Deti sa tam učia.","Children learn there."],
- ["NEMOCNICA","dom","Lekár tam lieči chorých ľudí.","The doctor treats sick people there."],
- ["KOSTOL","dom","Budova, kde sa ľudia modlia.","A building where people pray."],
- ["KNIŽNICA","dom","Požičiavame si tam knihy.","We borrow books there."],
- ["STANICA","dom","Čakáme tu na vlak.","We wait here for the train."],
- ["PARK","dom","Zelené miesto v meste.","A green place in the city."],
- ["PERINA","dom","Prikrývame sa ňou v posteli.","We cover ourselves with it in bed."],
- ["VANKÚŠ","dom","Hlava na ňom leží v posteli.","The head lies on it in bed."],
- ["HRAČKA","dom","Hrajú sa s ňou deti.","Children play with it."],
- ["LOPTA","dom","Okrúhla vec. Hráme s ňou futbal.","A round thing. We play football with it."],
- ["GITARA","dom","Hudobný nástroj so strunami.","A musical instrument with strings."],
- ["KLAVÍR","dom","Hudobný nástroj s čiernymi a bielymi klávesmi.","A musical instrument with black and white keys."],
- ["HUDBA","dom","Počúvame ju. Je v nej melódia.","We listen to it. It has a melody."],
- ["FILM","dom","Pozeráme ho v kine.","We watch it at the cinema."],
- ["KINO","dom","Pozeráme tam filmy.","We watch films there."],
- ["MAPA","dom","Ukazuje cesty a mestá.","It shows roads and cities."],
- ["MOST","dom","Vedie ponad rieku.","It goes over a river."],
- ["BETÓN","dom","Šedý tvrdý materiál na stavbu domov.","A grey hard material for building houses."],
- ["TEHLA","dom","Červený kameň na stavbu domu.","A red block for building a house."],
- ["STAVBA","dom","Miesto, kde robotníci robia dom.","A place where workers build a house."],
- ["ŽERIAV","dom","Vysoký stroj na stavbe. Zdvíha ťažké veci.","A tall machine on a building site. It lifts heavy things."],
- ["BAGER","dom","Stroj, ktorý kope zem.","A machine that digs the ground."],
- ["TUNEL","dom","Cesta pod horou.","A road under a mountain."],
- ["SKLO","dom","Je z neho okno. Je priehľadné.","Windows are made of it. It is see-through."],
- ["DREVO","dom","Tvrdý materiál zo stromu.","A hard material from a tree."],
- ["PAPIER","dom","Píšeme naň. Je biely a tenký.","We write on it. It is white and thin."],
- ["NOŽNICE","dom","Strihame nimi papier.","We cut paper with them."],
- ["MYDLO","dom","Umývame ním ruky.","We wash our hands with it."],
- ["KOŠ","dom","Hádžeme doň odpadky.","We throw rubbish in it."],
- ["PRAČKA","dom","Stroj, ktorý pere oblečenie.","A machine that washes clothes."],
- ["KOLESO","dom","Okrúhla časť auta alebo bicykla.","The round part of a car or bicycle."],
- ["MESTO","dom","Veľké miesto, kde žije veľa ľudí.","A big place where many people live."],
- ["DEDINA","dom","Malé miesto na vidieku.","A small place in the countryside."],
- ["LEKÁREŇ","dom","Kupujeme tam lieky.","We buy medicine there."],
- ["PENIAZE","dom","Platíme nimi v obchode.","We pay with them in a shop."],
- ["LÍSTOK","dom","Kúpime ho na vlak alebo do kina.","We buy it for the train or the cinema."],
- ["DARČEK","dom","Dostaneme ho na narodeniny.","We get it for our birthday."],
- /* clovek */
- ["HLAVA","clovek","Je na vrchu tela. Máme v nej mozog.","It is at the top of the body. The brain is in it."],
- ["RUKA","clovek","Máme dve. Berieme nimi veci.","We have two. We take things with them."],
- ["NOHA","clovek","Chodíme na nej.","We walk on it."],
- ["OKO","clovek","Vidíme ním.","We see with it."],
- ["UCHO","clovek","Počujeme ním.","We hear with it."],
- ["NOS","clovek","Voniame ním.","We smell with it."],
- ["ÚSTA","clovek","Jeme a hovoríme nimi.","We eat and talk with them."],
- ["ZUB","clovek","Je v ústach. Čistíme ho kefkou.","It is in the mouth. We clean it with a brush."],
- ["VLASY","clovek","Rastú na hlave.","They grow on the head."],
- ["SRDCE","clovek","Bije v hrudi.","It beats in the chest."],
- ["PRST","clovek","Na ruke ich máme päť.","We have five on a hand."],
- ["KOLENO","clovek","Je v strede nohy.","It is in the middle of the leg."],
- ["LAKEŤ","clovek","Je v strede ruky.","It is in the middle of the arm."],
- ["TVÁR","clovek","Má oči, nos a ústa.","It has eyes, a nose and a mouth."],
- ["JAZYK","clovek","Je v ústach. Cítime ním chuť.","It is in the mouth. We taste with it."],
- ["KRK","clovek","Je medzi hlavou a telom.","It is between the head and the body."],
- ["MAMA","clovek","Žena, ktorá má dieťa.","A woman who has a child."],
- ["OTEC","clovek","Muž, ktorý má dieťa.","A man who has a child."],
- ["BRAT","clovek","Chlapec z mojej rodiny. Máme rovnakých rodičov.","A boy from my family. We have the same parents."],
- ["SESTRA","clovek","Dievča z mojej rodiny. Máme rovnakých rodičov.","A girl from my family. We have the same parents."],
- ["BABIČKA","clovek","Mama mojej mamy alebo môjho otca.","The mother of my mom or dad."],
- ["DEDKO","clovek","Otec mojej mamy alebo môjho otca.","The father of my mom or dad."],
- ["DIEŤA","clovek","Malý človek.","A small person."],
- ["DIEVČA","clovek","Mladý človek, ktorý nie je chlapec.","A young person who is not a boy."],
- ["KAMARÁT","clovek","Dobrý priateľ. Chodíme spolu von.","A good friend. We go out together."],
- ["UČITEĽ","clovek","Učí deti v škole.","He teaches children at school."],
- ["LEKÁR","clovek","Lieči chorých ľudí.","He treats sick people."],
- ["VODIČ","clovek","Šoféruje auto alebo autobus.","He drives a car or a bus."],
- ["POLICAJT","clovek","Chráni ľudí. Nosí uniformu.","He protects people. He wears a uniform."],
- ["HASIČ","clovek","Hasí oheň.","He puts out fires."],
- ["PREDAVAČ","clovek","Pracuje v obchode a predáva.","He works in a shop and sells."],
- ["RODINA","clovek","Mama, otec a deti.","Mom, dad and children."],
- ["MENO","clovek","Každý človek ho má. Napríklad Anna.","Every person has one. For example Anna."],
- ["TRIČKO","clovek","Letné oblečenie na hornú časť tela.","Summer clothing for the upper body."],
- ["NOHAVICE","clovek","Oblečenie na nohy.","Clothes for the legs."],
- ["SUKŇA","clovek","Dámske oblečenie. Môže byť krátka.","Women’s clothing. It can be short."],
- ["BUNDA","clovek","Nosíme ju v zime.","We wear it in winter."],
- ["ČIAPKA","clovek","Nosíme ju na hlave v zime.","We wear it on the head in winter."],
- ["TOPÁNKA","clovek","Nosíme ju na nohe, keď ideme von.","We wear it on the foot when we go out."],
- ["PONOŽKA","clovek","Nosíme ju v topánke.","We wear it inside the shoe."],
- ["ŠÁL","clovek","Nosíme ho okolo krku v zime.","We wear it around the neck in winter."],
- ["RUKAVICA","clovek","Nosíme ju na ruke v zime.","We wear it on the hand in winter."],
- ["KABÁT","clovek","Dlhé teplé oblečenie na zimu.","Long warm clothing for winter."],
- ["OPASOK","clovek","Nosíme ho okolo pása.","We wear it around the waist."],
- ["KRAVATA","clovek","Muži ju nosia na košeli.","Men wear it on a shirt."],
- ["KOŠEĽA","clovek","Oblečenie s gombíkmi. Nosia ju muži.","Clothing with buttons. Men wear it."],
- ["GOMBÍK","clovek","Je na košeli. Zapíname ním.","It is on a shirt. We fasten with it."],
- /* slovesa */
- ["JESŤ","slovesa","Robíme to pri stole. Máme jedlo.","We do it at the table. We have food."],
- ["PIŤ","slovesa","Robíme to s vodou alebo čajom.","We do it with water or tea."],
- ["SPAŤ","slovesa","Robíme to v noci v posteli.","We do it at night in bed."],
- ["BEHAŤ","slovesa","Ísť veľmi rýchlo po nohách.","Going very fast on foot."],
- ["ÍSŤ","slovesa","Pohybujeme sa pešo z miesta na miesto.","We move on foot from place to place."],
- ["ČÍTAŤ","slovesa","Robíme to s knihou.","We do it with a book."],
- ["PÍSAŤ","slovesa","Robíme to perom.","We do it with a pen."],
- ["SPIEVAŤ","slovesa","Robíme to hlasom. Je v tom hudba.","We do it with the voice. There is music in it."],
- ["TANCOVAŤ","slovesa","Pohybujeme sa podľa hudby.","We move to the music."],
- ["PLÁVAŤ","slovesa","Robíme to vo vode.","We do it in water."],
- ["VARIŤ","slovesa","Robíme jedlo v kuchyni.","We make food in the kitchen."],
- ["HRAŤ","slovesa","Deti to robia s hračkami.","Children do it with toys."],
- ["UČIŤ","slovesa","Učiteľ to robí v škole.","The teacher does it at school."],
- ["POČÚVAŤ","slovesa","Robíme to ušami.","We do it with our ears."],
- ["VIDIEŤ","slovesa","Robíme to očami.","We do it with our eyes."],
- ["HOVORIŤ","slovesa","Robíme to ústami. Máme slová.","We do it with the mouth. We use words."],
- ["KUPOVAŤ","slovesa","Dáme peniaze a dostaneme vec.","We give money and get a thing."],
- ["PREDÁVAŤ","slovesa","Dáme vec a dostaneme peniaze.","We give a thing and get money."],
- ["PRACOVAŤ","slovesa","Robíme to v práci.","We do it at work."],
- ["BÝVAŤ","slovesa","Máme domov. Žijeme v byte alebo v dome.","We have a home. We live in a flat or a house."],
- ["CESTOVAŤ","slovesa","Ideme do inej krajiny.","We go to another country."],
- ["SKÁKAŤ","slovesa","Žaba to robí. Ideme hore a dole.","A frog does it. We go up and down."],
- ["LIETAŤ","slovesa","Vtáky to robia vo vzduchu.","Birds do it in the air."],
- ["PLAKAŤ","slovesa","Robíme to, keď sme smutní. Tečú slzy.","We do it when we are sad. Tears flow."],
- ["OTVORIŤ","slovesa","Robíme to s dverami alebo oknom. Potom nie sú zatvorené.","We do it to a door or window. Then it is not closed."],
- ["ZATVORIŤ","slovesa","Opak slova otvoriť.","The opposite of to open."],
- ["ČAKAŤ","slovesa","Stojíme na zastávke a autobus ešte nie je tu.","We stand at the stop and the bus is not here yet."],
- ["VOLAŤ","slovesa","Robíme to telefónom.","We do it with a phone."],
- ["MAĽOVAŤ","slovesa","Robíme to farbami a štetcom.","We do it with paint and a brush."],
- ["KRESLIŤ","slovesa","Robíme obrázok ceruzkou.","We make a picture with a pencil."],
- ["DAŤ","slovesa","Opak slova brať.","The opposite of to take."],
- ["BRAŤ","slovesa","Opak slova dávať.","The opposite of to give."],
- ["LYŽOVAŤ","slovesa","Robíme to na snehu v zime.","We do it on snow in winter."],
- ["RÁSŤ","slovesa","Strom a dieťa to robia. Stávajú sa väčšími.","A tree and a child do it. They get bigger."],
- ["SEDIEŤ","slovesa","Robíme to na stoličke.","We do it on a chair."],
- ["STÁŤ","slovesa","Nechodíme a nesedíme. Sme na nohách.","We do not walk or sit. We are on our feet."],
- ["LEŽAŤ","slovesa","Robíme to na posteli.","We do it on a bed."],
- ["UMÝVAŤ","slovesa","Robíme to s mydlom a vodou.","We do it with soap and water."],
- ["ŠTUDOVAŤ","slovesa","Učíme sa na univerzite.","We learn at the university."],
- ["HĽADAŤ","slovesa","Chceme nájsť stratený kľúč.","We want to find a lost key."],
- ["SNÍVAŤ","slovesa","Vidíme sen, keď spíme.","We see a dream when we sleep."],
- ["ŽIŤ","slovesa","Mať život. Byť na svete.","To have life. To be in the world."],
- ["ŠPORTOVAŤ","slovesa","Behať, plávať alebo hrať futbal.","Running, swimming or playing football."],
- ["POMÁHAŤ","slovesa","Dáme niekomu ruku, keď to potrebuje.","We give someone a hand when they need it."],
- ["RÁTAŤ","slovesa","Robíme to s číslami: dva plus dva.","We do it with numbers: two plus two."],
- ["KRÁJAŤ","slovesa","Robíme to nožom.","We do it with a knife."],
- ["LIEČIŤ","slovesa","Lekár to robí s chorým človekom.","A doctor does it with a sick person."],
- ["SVIETIŤ","slovesa","Slnko to robí cez deň.","The sun does it during the day."],
- /* priroda a cas */
- ["SLNKO","priroda","Svieti cez deň. Je žlté a horúce.","It shines during the day. It is yellow and hot."],
- ["MESIAC","priroda","Svieti v noci na oblohe.","It shines at night in the sky."],
- ["HVIEZDA","priroda","V noci ich vidíme na oblohe.","We see them in the sky at night."],
- ["OBLAK","priroda","Je na oblohe. Je biely alebo sivý.","It is in the sky. It is white or grey."],
- ["DAŽĎ","priroda","Z neba padá voda.","Water falls from the sky."],
- ["SNEH","priroda","V zime padá z neba. Je biely.","It falls from the sky in winter. It is white."],
- ["VIETOR","priroda","Fúka. Nevidíme ho.","It blows. We cannot see it."],
- ["STROM","priroda","Má kmeň, vetvy a listy.","It has a trunk, branches and leaves."],
- ["KVET","priroda","Rastie v záhrade. Pekne vonia.","It grows in the garden. It smells nice."],
- ["TRÁVA","priroda","Zelená. Rastie na lúke.","Green. It grows in a meadow."],
- ["HORA","priroda","Veľmi vysoký kopec.","A very tall hill."],
- ["RIEKA","priroda","Tečie v nej voda.","Water flows in it."],
- ["JAZERO","priroda","Veľká voda uprostred zeme.","A big body of water in the middle of land."],
- ["MORE","priroda","Veľká slaná voda. V lete sa v ňom kúpeme.","A big salty water. We swim in it in summer."],
- ["OSTROV","priroda","Zem uprostred vody.","Land in the middle of water."],
- ["PLÁŽ","priroda","Piesok pri mori.","Sand by the sea."],
- ["LÚKA","priroda","Zelené miesto s trávou a kvetmi.","A green place with grass and flowers."],
- ["KAMEŇ","priroda","Tvrdá vec. Leží na zemi.","A hard thing. It lies on the ground."],
- ["OHEŇ","priroda","Je horúci a žltý. Páli.","It is hot and yellow. It burns."],
- ["BÚRKA","priroda","Hrmí a blýska sa.","There is thunder and lightning."],
- ["DUHA","priroda","Má sedem farieb. Vidíme ju po daždi.","It has seven colors. We see it after rain."],
- ["ZEM","priroda","Planéta, na ktorej žijeme.","The planet we live on."],
- ["LETO","priroda","Ročné obdobie. Je horúco.","A season. It is hot."],
- ["ZIMA","priroda","Ročné obdobie. Sneží.","A season. It snows."],
- ["JESEŇ","priroda","Ročné obdobie. Listy padajú zo stromov.","A season. Leaves fall from trees."],
- ["JAR","priroda","Ročné obdobie. Kvety začínajú rásť.","A season. Flowers start to grow."],
- ["DEŇ","priroda","Je svetlo. Slnko svieti.","It is light. The sun shines."],
- ["NOC","priroda","Je tma. Ľudia spia.","It is dark. People sleep."],
- ["RÁNO","priroda","Začiatok dňa.","The beginning of the day."],
- ["VEČER","priroda","Koniec dňa pred nocou.","The end of the day before night."],
- ["TÝŽDEŇ","priroda","Má sedem dní.","It has seven days."],
- ["ROK","priroda","Má dvanásť mesiacov.","It has twelve months."],
- ["PONDELOK","priroda","Prvý deň týždňa.","The first day of the week."],
- ["UTOROK","priroda","Deň po pondelku.","The day after Monday."],
- ["STREDA","priroda","Deň uprostred týždňa.","The day in the middle of the week."],
- ["ŠTVRTOK","priroda","Deň po strede.","The day after Wednesday."],
- ["PIATOK","priroda","Posledný pracovný deň týždňa.","The last working day of the week."],
- ["SOBOTA","priroda","Prvý deň víkendu.","The first day of the weekend."],
- ["NEDEĽA","priroda","Posledný deň týždňa.","The last day of the week."],
- ["HODINA","priroda","Má šesťdesiat minút.","It has sixty minutes."],
- ["MINÚTA","priroda","Má šesťdesiat sekúnd.","It has sixty seconds."],
- ["LES","priroda","Je v ňom veľa stromov.","It has many trees."],
- ["LIST","priroda","Zelená časť stromu.","The green part of a tree."],
- ["OBLOHA","priroda","Je hore nad nami. Je na nej slnko.","It is above us. The sun is in it."],
- ["MRAZ","priroda","Veľmi studené počasie.","Very cold weather."],
- /* opaky, farby, cisla */
- ["VEĽKÝ","opaky","Opak slova malý.","The opposite of small."],
- ["MALÝ","opaky","Opak slova veľký.","The opposite of big."],
- ["DLHÝ","opaky","Opak slova krátky.","The opposite of short."],
- ["KRÁTKY","opaky","Opak slova dlhý.","The opposite of long."],
- ["NOVÝ","opaky","Opak slova starý.","The opposite of old."],
- ["STARÝ","opaky","Opak slova nový.","The opposite of new."],
- ["HORÚCI","opaky","Opak slova studený.","The opposite of cold."],
- ["STUDENÝ","opaky","Opak slova horúci.","The opposite of hot."],
- ["RÝCHLY","opaky","Opak slova pomalý.","The opposite of slow."],
- ["POMALÝ","opaky","Opak slova rýchly.","The opposite of fast."],
- ["DOBRÝ","opaky","Opak slova zlý.","The opposite of bad."],
- ["ZLÝ","opaky","Opak slova dobrý.","The opposite of good."],
- ["ŤAŽKÝ","opaky","Opak slova ľahký.","The opposite of light."],
- ["ĽAHKÝ","opaky","Opak slova ťažký.","The opposite of heavy."],
- ["SLADKÝ","opaky","Cukor je taký.","Sugar is like this."],
- ["SLANÝ","opaky","Soľ je taká.","Salt is like this."],
- ["KYSLÝ","opaky","Citrón je taký.","A lemon is like this."],
- ["VYSOKÝ","opaky","Opak slova nízky.","The opposite of low."],
- ["NÍZKY","opaky","Opak slova vysoký.","The opposite of tall."],
- ["ŠŤASTNÝ","opaky","Smejeme sa, keď sme takí.","We laugh when we are like this."],
- ["SMUTNÝ","opaky","Plačeme, keď sme takí.","We cry when we are like this."],
- ["UNAVENÝ","opaky","Chceme spať, keď sme takí.","We want to sleep when we are like this."],
- ["HLADNÝ","opaky","Chceme jesť, keď sme takí.","We want to eat when we are like this."],
- ["SMÄDNÝ","opaky","Chceme piť, keď sme takí.","We want to drink when we are like this."],
- ["ZDRAVÝ","opaky","Opak slova chorý.","The opposite of sick."],
- ["KRÁSNY","opaky","Veľmi pekný.","Very pretty."],
- ["DRAHÝ","opaky","Stojí veľa peňazí.","It costs a lot of money."],
- ["LACNÝ","opaky","Stojí málo peňazí.","It costs little money."],
- ["PRÁZDNY","opaky","Nič v ňom nie je.","There is nothing in it."],
- ["PLNÝ","opaky","Opak slova prázdny.","The opposite of empty."],
- ["ČISTÝ","opaky","Opak slova špinavý.","The opposite of dirty."],
- ["ŠPINAVÝ","opaky","Opak slova čistý.","The opposite of clean."],
- ["MOKRÝ","opaky","Po daždi sme takí.","After rain we are like this."],
- ["MLADÝ","opaky","Dieťa je také. Dedko je starý.","A child is like this. Grandpa is old."],
- ["ČERVENÝ","opaky","Farba paradajky.","The color of a tomato."],
- ["MODRÝ","opaky","Farba neba.","The color of the sky."],
- ["ZELENÝ","opaky","Farba trávy.","The color of grass."],
- ["ŽLTÝ","opaky","Farba slnka a banánu.","The color of the sun and a banana."],
- ["BIELY","opaky","Farba snehu.","The color of snow."],
- ["ČIERNY","opaky","Farba noci.","The color of night."],
- ["HNEDÝ","opaky","Farba čokolády.","The color of chocolate."],
- ["DVA","opaky","Jeden plus jeden.","One plus one."],
- ["TRI","opaky","Dva plus jeden.","Two plus one."],
- ["ŠTYRI","opaky","Dva plus dva.","Two plus two."],
- ["PÄŤ","opaky","Tri plus dva.","Three plus two."],
- ["ŠESŤ","opaky","Tri plus tri.","Three plus three."],
- ["SEDEM","opaky","Štyri plus tri.","Four plus three."],
- ["OSEM","opaky","Štyri plus štyri.","Four plus four."],
- ["DEVÄŤ","opaky","Päť plus štyri.","Five plus four."],
- ["DESAŤ","opaky","Päť plus päť.","Five plus five."],
- ["STO","opaky","Desaťkrát desať.","Ten times ten."],
- /* slovensko */
- ["BRATISLAVA","slovensko","Hlavné mesto Slovenska.","The capital of Slovakia."],
- ["SLOVENSKO","slovensko","Krajina, ktorej hlavné mesto je Bratislava.","The country whose capital is Bratislava."],
- ["TATRY","slovensko","Najvyššie hory na Slovensku.","The highest mountains in Slovakia."],
- ["DUNAJ","slovensko","Veľká rieka v Bratislave.","A big river in Bratislava."],
- ["VÁH","slovensko","Najdlhšia rieka na Slovensku.","The longest river in Slovakia."],
- ["KOŠICE","slovensko","Druhé veľké mesto na Slovensku.","The second big city in Slovakia."],
- ["HRAD","slovensko","Starý kamenný dom pre kráľa.","An old stone house for a king."],
- ["HALUŠKY","slovensko","Slovenské jedlo zo zemiakov a syra.","A Slovak dish of potato and cheese."],
- ["BRYNDZA","slovensko","Slovenský mäkký syr z ovčieho mlieka.","A Slovak soft cheese from sheep’s milk."],
- ["FUJARA","slovensko","Dlhý slovenský hudobný nástroj.","A long Slovak musical instrument."],
- ["KROJ","slovensko","Tradičné oblečenie na Slovensku.","Traditional clothing in Slovakia."],
- ["ŽILINA","slovensko","Mesto na severe Slovenska.","A city in the north of Slovakia."],
- ["NITRA","slovensko","Staré mesto na Slovensku.","An old town in Slovakia."],
- ["POPRAD","slovensko","Mesto pod Tatrami.","A town below the Tatras."],
- ["TRENČÍN","slovensko","Mesto s hradom nad riekou Váh.","A town with a castle above the river Váh."],
- ["ČIČMANY","slovensko","Dedina s bielymi obrázkami na domoch.","A village with white pictures on the houses."],
- ["JÁNOŠÍK","slovensko","Slávny zbojník zo slovenských povestí.","A famous outlaw from Slovak legends."],
- ["KAPUSTNICA","slovensko","Vianočná polievka z kapusty.","A Christmas soup made from cabbage."],
- ["OPLATKY","slovensko","Tenké pečivo na Vianoce.","Thin wafers for Christmas."],
- ["SLIVOVICA","slovensko","Silný nápoj zo sliviek.","A strong drink made from plums."],
- ["EURO","slovensko","Peniaze, ktoré používame na Slovensku.","The money we use in Slovakia."],
- ["KOLIBA","slovensko","Drevená chata pre pastierov.","A wooden hut for shepherds."],
- ["OŠTIEPOK","slovensko","Údený slovenský syr s ozdobou.","Smoked Slovak cheese with a pattern."],
- ["DEVÍN","slovensko","Hrad pri Bratislave. Je pri Dunaji.","A castle near Bratislava. It is by the Danube."],
- ["LIPA","slovensko","Slovenský strom. Má voňavé kvety.","A Slovak tree. It has fragrant flowers."]
-];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+const TK={z:'zvierata',j:'jedlo',d:'dom',c:'clovek',s:'slovesa',p:'priroda',o:'opaky',k:'slovensko',g:'male'};
+const RAW=`PES|z|🐕|Domáce zviera|dog
+MAČKA|z|🐈|Hovorí mňau|cat
+KÔŇ|z|🐴|Jazdíme na ňom|horse
+KRAVA|z|🐄|Dáva mlieko|cow
+OVCA|z|🐑|Má vlnu|sheep
+KOZA|z|🐐|Má rohy|goat
+SLIEPKA|z|🐔|Znáša vajcia|hen
+SLON|z|🐘|Dlhý nos|elephant
+LEV|z|🦁|Kráľ zvierat|lion
+TIGER|z|🐅|Veľká mačka|tiger
+MEDVEĎ|z|🐻|V zime spí|bear
+VLK|z|🐺|V noci vyje|wolf
+LIŠKA|z|🦊|Červená srsť|fox
+ZAJAC|z|🐇|Dlhé uši|hare
+MYŠ|z|🐭|Malé zviera|mouse
+RYBA|z|🐟|Žije vo vode|fish
+ŽABA|z|🐸|Skáče a kváka|frog
+HAD|z|🐍|Bez nôh|snake
+VTÁK|z|🐦|Lieta a spieva|bird
+SOVA|z|🦉|Nočný vták|owl
+VČELA|z|🐝|Robí med|bee
+PAVÚK|z|🕷️|Osem nôh|spider
+OPICA|z|🐒|Je banány|monkey
+ŽIRAFA|z|🦒|Dlhý krk|giraffe
+KROKODÍL|z|🐊|Ostré zuby|crocodile
+SLIMÁK|z|🐌|Má domček|snail
+MOTÝĽ|z|🦋|Farebné krídla|butterfly
+VEVERIČKA|z|🐿️|Lezie po stromoch|squirrel
+DELFÍN|z|🐬|Žije v mori|dolphin
+KAČKA|z|🦆|Pláva na rybníku|duck
+ŽELVA|z|🐢|Pomalé zviera|turtle
+KRAB|z|🦀|Má klepetá|crab
+HUSA|z||Veľký vták|goose
+MÚCHA|z||Malý hmyz, bzučí|fly
+HOLUB|z||Sivý vták v meste|pigeon
+MLIEKO|j|🥛|Biely nápoj|milk
+VODA|j|💧|Nápoj bez farby|water
+ČAJ|j|🍵|Teplý nápoj|tea
+KÁVA|j|☕|Ranný nápoj|coffee
+ŠŤAVA|j|🧃|Nápoj z ovocia|juice
+JABLKO|j|🍎|Ovocie|apple
+HRUŠKA|j|🍐|Sladké ovocie|pear
+BANÁN|j|🍌|Žlté ovocie|banana
+POMARANČ|j|🍊|Oranžové ovocie|orange
+CITRÓN|j|🍋|Kyslé ovocie|lemon
+SLIVKA|j||Fialové ovocie|plum
+JAHODA|j|🍓|Červené ovocie|strawberry
+HROZNO|j|🍇|Z neho je víno|grapes
+MRKVA|j|🥕|Oranžová zelenina|carrot
+ZEMIAK|j|🥔|Zelenina|potato
+PARADAJKA|j|🍅|Červená zelenina|tomato
+UHORKA|j|🥒|Zelená zelenina|cucumber
+CIBUĽA|j|🧅|Pri nej plačeme|onion
+ČESNAK|j|🧄|Silno vonia|garlic
+SYR|j|🧀|Z mlieka|cheese
+MASLO|j|🧈|Dáme ho na chlieb|butter
+VAJCE|j|🥚|Od sliepky|egg
+MÄSO|j|🥩|Napríklad kuracie|meat
+RYŽA|j|🍚|Biele zrnká|rice
+CUKOR|j||Sladký a biely|sugar
+SOĽ|j|🧂|Slaná|salt
+POLIEVKA|j|🍲|Jeme lyžicou|soup
+TORTA|j|🎂|Na narodeniny|cake
+ZMRZLINA|j|🍦|Studený dezert|ice cream
+ČOKOLÁDA|j|🍫|Hnedá a sladká|chocolate
+ŠALÁT|j|🥗|Studené jedlo|salad
+PIZZA|j|🍕|Talianske jedlo|pizza
+RAŇAJKY|j||Ranné jedlo|breakfast
+OBED|j||Jedlo cez deň|lunch
+VEČERA|j||Večerné jedlo|dinner
+MED|j|🍯|Robia ho včely|honey
+LYŽICA|j|🥄|Na polievku|spoon
+VIDLIČKA|j|🍴|Má hroty|fork
+NÔŽ|j|🔪|Je ostrý|knife
+TANIER|j|🍽️|Dáme naň jedlo|plate
+POHÁR|j||Pijeme z neho|glass
+FĽAŠA|j||Je v nej voda|bottle
+HRANOLKY|j|🍟|Smažené zemiaky|fries
+KOLÁČ|j||Sladké pečivo|cake
+PALAČINKA|j|🥞|Tenký placok|pancake
+HUBA|j|🍄|Rastie v lese|mushroom
+PIVO|j|🍺|Žltý nápoj|beer
+VÍNO|j|🍷|Z hrozna|wine
+OVOCIE|j||Jablko, banán|fruit
+ZELENINA|j||Mrkva, uhorka|vegetables
+CHLIEB|j|🍞|Pečivo|bread
+KUKURICA|j|🌽|Žlté zrnká|corn
+DOM|d|🏠|Bývame v ňom|house
+BYT|d|🏢|Bývame v paneláku|flat
+IZBA|d||Časť bytu|room
+KUCHYŇA|d||Tu varíme|kitchen
+KÚPEĽŇA|d|🛁|Tu sa umývame|bathroom
+STÔL|d||Jeme pri ňom|table
+STOLIČKA|d|🪑|Sedíme na nej|chair
+POSTEĽ|d|🛏️|Spíme v nej|bed
+SKRINA|d||Sú v nej šaty|wardrobe
+OKNO|d|🪟|Je zo skla|window
+DVERE|d|🚪|Cez ne vchádzame|door
+STENA|d||Izba má štyri|wall
+STROP|d||Je nad nami|ceiling
+PODLAHA|d||Chodíme po nej|floor
+ZÁHRADA|d||Pri dome|garden
+LAMPA|d||Svieti, keď je tma|lamp
+KOBEREC|d||Na podlahe|carpet
+ZRKADLO|d||Vidíme v ňom seba|mirror
+HODINY|d|🕐|Ukazujú čas|clock
+TELEVÍZOR|d|📺|Pozeráme naň film|TV
+POČÍTAČ|d|💻|Má klávesnicu|computer
+TELEFÓN|d|📱|Voláme ním|phone
+KNIHA|d|📖|Čítame ju|book
+ZOŠIT|d|📓|Píšeme doň|notebook
+PERO|d|🖊️|Píšeme ním|pen
+CERUZKA|d|✏️|Dá sa zmazať|pencil
+TAŠKA|d|🎒|Nosíme ju do školy|bag
+KĽÚČ|d|🔑|Otvára dvere|key
+PENAŽENKA|d|👛|Sú v nej peniaze|wallet
+DÁŽDNIK|d|☂️|Chráni pred dažďom|umbrella
+OKULIARE|d|👓|Lepšie vidíme|glasses
+AUTO|d|🚗|Jazdí po ceste|car
+BICYKEL|d|🚲|Dve kolesá|bicycle
+VLAK|d|🚆|Jazdí po koľajniciach|train
+AUTOBUS|d|🚌|Veľké auto|bus
+LIETADLO|d|✈️|Letí vysoko|plane
+LOĎ|d|🚢|Pláva po mori|ship
+CESTA|d||Jazdia po nej autá|road
+ŠKOLA|d|🏫|Deti sa učia|school
+NEMOCNICA|d|🏥|Lekár lieči chorých|hospital
+KOSTOL|d|⛪|Ľudia sa modlia|church
+KNIŽNICA|d||Požičiame si knihy|library
+STANICA|d|🚉|Čakáme na vlak|station
+PARK|d||Zelené miesto|park
+PERINA|d||Prikrývame sa ňou|duvet
+VANKÚŠ|d||Je pod hlavou|pillow
+HRAČKA|d|🧸|Hrajú sa s ňou deti|toy
+LOPTA|d|⚽|Okrúhla vec|ball
+GITARA|d|🎸|Má struny|guitar
+KLAVÍR|d|🎹|Má klávesy|piano
+HUDBA|d|🎵|Počúvame ju|music
+FILM|d|🎬|Pozeráme ho|film
+KINO|d||Tu pozeráme film|cinema
+MAPA|d|🗺️|Ukazuje cesty|map
+MOST|d|🌉|Je ponad rieku|bridge
+BETÓN|d||Šedý materiál|concrete
+TEHLA|d|🧱|Na stavbu domu|brick
+STAVBA|d|🏗️|Robotníci tu stavajú|building site
+ŽERIAV|d||Zdvíha ťažké veci|crane
+BAGER|d||Kope zem|excavator
+TUNEL|d||Cesta pod horou|tunnel
+SKLO|d||Je priehľadné|glass
+DREVO|d|🪵|Je zo stromu|wood
+PAPIER|d|📄|Píšeme naň|paper
+NOŽNICE|d|✂️|Strihajú papier|scissors
+MYDLO|d|🧼|Umývame ním ruky|soap
+KOŠ|d|🗑️|Na odpadky|bin
+PRAČKA|d||Pere oblečenie|washing machine
+KOLESO|d||Okrúhla časť auta|wheel
+MESTO|d|🏙️|Veľké miesto|city
+DEDINA|d|🏘️|Malé miesto|village
+LEKÁREŇ|d|💊|Kúpime tu lieky|pharmacy
+PENIAZE|d|💰|Platíme nimi|money
+LÍSTOK|d|🎫|Na vlak alebo kino|ticket
+DARČEK|d|🎁|Dostaneme ho|gift
+STAN|d|⛺|Spíme v ňom v lese|tent
+SVIEČKA|d|🕯️|Má plameň|candle
+HODINKY|d|⌚|Sú na ruke|watch
+HLAVA|c||Má oči a nos|head
+RUKA|c|✋|Máme dve|hand
+NOHA|c|🦵|Chodíme na nej|leg
+OKO|c|👁️|Vidíme ním|eye
+UCHO|c|👂|Počujeme ním|ear
+NOS|c|👃|Voniame ním|nose
+ÚSTA|c|👄|Jeme nimi|mouth
+ZUB|c|🦷|Je v ústach|tooth
+VLASY|c||Rastú na hlave|hair
+SRDCE|c|❤️|Bije v hrudi|heart
+PRST|c|☝️|Päť na ruke|finger
+KOLENO|c||Uprostred nohy|knee
+LAKEŤ|c||Uprostred ruky|elbow
+TVÁR|c||Oči, nos, ústa|face
+JAZYK|c|👅|Cítime ním chuť|tongue
+KRK|c||Pod hlavou|neck
+MAMA|c|👩|Má dieťa|mum
+OTEC|c|👨|Má dieťa|father
+BRAT|c||Chlapec z rodiny|brother
+SESTRA|c||Dievča z rodiny|sister
+BABIČKA|c|👵|Mama mamy|grandmother
+DEDKO|c|👴|Otec otca|grandfather
+DIEŤA|c|🧒|Malý človek|child
+DIEVČA|c|👧|Nie je chlapec|girl
+KAMARÁT|c||Dobrý priateľ|friend
+UČITEĽ|c|👨‍🏫|Učí v škole|teacher
+LEKÁR|c|👨‍⚕️|Lieči ľudí|doctor
+VODIČ|c||Šoféruje auto|driver
+POLICAJT|c|👮|Nosí uniformu|policeman
+HASIČ|c|🧑‍🚒|Hasí oheň|firefighter
+PREDAVAČ|c||Pracuje v obchode|shop assistant
+RODINA|c|👪|Mama, otec, deti|family
+MENO|c||Napríklad Anna|name
+TRIČKO|c|👕|Letné oblečenie|t-shirt
+NOHAVICE|c|👖|Na nohy|trousers
+SUKŇA|c||Dámske oblečenie|skirt
+BUNDA|c|🧥|Nosíme ju v zime|jacket
+ČIAPKA|c|🧢|Je na hlave|cap
+TOPÁNKA|c|👞|Je na nohe|shoe
+PONOŽKA|c|🧦|Je v topánke|sock
+ŠÁL|c|🧣|Okolo krku|scarf
+RUKAVICA|c|🧤|Je na ruke|glove
+KABÁT|c||Dlhé teplé oblečenie|coat
+OPASOK|c||Okolo pása|belt
+KRAVATA|c|👔|Na košeli|tie
+KOŠEĽA|c||Má gombíky|shirt
+GOMBÍK|c||Je na košeli|button
+ŠATY|c|👗|Dámske oblečenie|dress
+KLOBÚK|c|🎩|Na hlave|hat
+JESŤ|s||Máme jedlo|to eat
+PIŤ|s||Voda, čaj|to drink
+SPAŤ|s|😴|V noci v posteli|to sleep
+BEHAŤ|s|🏃|Rýchlo po nohách|to run
+ÍSŤ|s|🚶|Pešo|to go
+ČÍTAŤ|s||S knihou|to read
+PÍSAŤ|s|✍️|Perom|to write
+SPIEVAŤ|s|🎤|Hlasom|to sing
+TANCOVAŤ|s|💃|Podľa hudby|to dance
+PLÁVAŤ|s|🏊|Vo vode|to swim
+VARIŤ|s|🍳|V kuchyni|to cook
+HRAŤ|s|🎮|Deti s hračkami|to play
+UČIŤ|s||Učiteľ to robí|to teach
+POČÚVAŤ|s||Ušami|to listen
+VIDIEŤ|s||Očami|to see
+HOVORIŤ|s|🗣️|Ústami|to speak
+KUPOVAŤ|s|🛒|V obchode|to buy
+PREDÁVAŤ|s||Vec za peniaze|to sell
+PRACOVAŤ|s|👷|V práci|to work
+BÝVAŤ|s||Máme domov|to live
+CESTOVAŤ|s|🧳|Do inej krajiny|to travel
+SKÁKAŤ|s||Žaba to robí|to jump
+LIETAŤ|s||Vtáky to robia|to fly
+PLAKAŤ|s|😭|Tečú slzy|to cry
+OTVORIŤ|s||Opak: zatvoriť|to open
+ZATVORIŤ|s||Opak: otvoriť|to close
+ČAKAŤ|s||Autobus nejde|to wait
+VOLAŤ|s||Telefónom|to call
+MAĽOVAŤ|s|🎨|Farbami|to paint
+KRESLIŤ|s||Ceruzkou|to draw
+DAŤ|s||Opak: brať|to give
+BRAŤ|s||Opak: dať|to take
+LYŽOVAŤ|s|⛷️|Na snehu|to ski
+RÁSŤ|s||Strom to robí|to grow
+SEDIEŤ|s||Na stoličke|to sit
+STÁŤ|s||Na nohách|to stand
+LEŽAŤ|s||Na posteli|to lie
+UMÝVAŤ|s||Mydlom a vodou|to wash
+ŠTUDOVAŤ|s||Na univerzite|to study
+HĽADAŤ|s|🔍|Stratený kľúč|to search
+SNÍVAŤ|s|💭|Keď spíme|to dream
+ŽIŤ|s||Mať život|to live
+ŠPORTOVAŤ|s||Beh, plávanie|to do sports
+POMÁHAŤ|s|🤝|Dáme ruku|to help
+RÁTAŤ|s|🧮|S číslami|to count
+KRÁJAŤ|s||Nožom|to cut
+LIEČIŤ|s||Lekár to robí|to treat
+SVIETIŤ|s||Slnko to robí|to shine
+SLNKO|p|☀️|Svieti cez deň|sun
+MESIAC|p|🌙|Svieti v noci|moon
+HVIEZDA|p|⭐|Na nočnej oblohe|star
+OBLAK|p|☁️|Na oblohe|cloud
+DAŽĎ|p|🌧️|Padá voda|rain
+SNEH|p|❄️|Biely, padá v zime|snow
+VIETOR|p|💨|Fúka|wind
+STROM|p|🌳|Má listy|tree
+KVET|p|🌸|Pekne vonia|flower
+TRÁVA|p||Zelená|grass
+HORA|p|⛰️|Vysoký kopec|mountain
+RIEKA|p|🏞️|Tečie v nej voda|river
+JAZERO|p||Voda v zemi|lake
+MORE|p|🌊|Slaná voda|sea
+OSTROV|p|🏝️|Zem vo vode|island
+PLÁŽ|p|🏖️|Piesok pri mori|beach
+LÚKA|p||Tráva a kvety|meadow
+KAMEŇ|p||Tvrdá vec|stone
+OHEŇ|p|🔥|Je horúci|fire
+BÚRKA|p|⛈️|Hrmí a blýska sa|storm
+DUHA|p|🌈|Sedem farieb|rainbow
+ZEM|p|🌍|Naša planéta|earth
+LETO|p||Je horúco|summer
+ZIMA|p|⛄|Sneží|winter
+JESEŇ|p|🍂|Padá lístie|autumn
+JAR|p|🌷|Kvety rastú|spring
+DEŇ|p||Je svetlo|day
+NOC|p|🌃|Je tma|night
+RÁNO|p|🌅|Začiatok dňa|morning
+VEČER|p|🌆|Koniec dňa|evening
+TÝŽDEŇ|p|📅|Sedem dní|week
+ROK|p||Dvanásť mesiacov|year
+PONDELOK|p||Prvý deň týždňa|Monday
+UTOROK|p||Po pondelku|Tuesday
+STREDA|p||Stred týždňa|Wednesday
+ŠTVRTOK|p||Po strede|Thursday
+PIATOK|p||Pred víkendom|Friday
+SOBOTA|p||Začiatok víkendu|Saturday
+NEDEĽA|p||Posledný deň týždňa|Sunday
+HODINA|p|⏰|Šesťdesiat minút|hour
+MINÚTA|p||Šesťdesiat sekúnd|minute
+LES|p|🌲|Veľa stromov|forest
+LIST|p|🍃|Zelená časť stromu|leaf
+OBLOHA|p||Je nad nami|sky
+MRAZ|p||Veľmi studené|frost
+HMLA|p|🌫️|Zle vidíme|fog
+VEĽKÝ|o||Opak: malý|big
+MALÝ|o||Opak: veľký|small
+DLHÝ|o||Opak: krátky|long
+KRÁTKY|o||Opak: dlhý|short
+NOVÝ|o||Opak: starý|new
+STARÝ|o||Opak: nový|old
+HORÚCI|o|🥵|Veľmi teplý|hot
+STUDENÝ|o|🥶|Opak: horúci|cold
+RÝCHLY|o||Opak: pomalý|fast
+POMALÝ|o||Opak: rýchly|slow
+DOBRÝ|o|👍|Opak: zlý|good
+ZLÝ|o|👎|Opak: dobrý|bad
+ŤAŽKÝ|o||Opak: ľahký|heavy
+ĽAHKÝ|o||Opak: ťažký|light
+SLADKÝ|o||Taký je cukor|sweet
+SLANÝ|o||Taká je soľ|salty
+KYSLÝ|o||Taký je citrón|sour
+VYSOKÝ|o||Opak: nízky|tall
+NÍZKY|o||Opak: vysoký|low
+ŠŤASTNÝ|o|😀|Smejeme sa|happy
+SMUTNÝ|o|😢|Plačeme|sad
+UNAVENÝ|o|🥱|Chceme spať|tired
+HLADNÝ|o||Chceme jesť|hungry
+SMÄDNÝ|o||Chceme piť|thirsty
+ZDRAVÝ|o||Opak: chorý|healthy
+KRÁSNY|o|😍|Veľmi pekný|beautiful
+DRAHÝ|o|💸|Veľa peňazí|expensive
+LACNÝ|o||Málo peňazí|cheap
+PRÁZDNY|o||Nič v ňom nie je|empty
+PLNÝ|o||Opak: prázdny|full
+ČISTÝ|o||Opak: špinavý|clean
+ŠPINAVÝ|o||Opak: čistý|dirty
+MOKRÝ|o||Po daždi|wet
+MLADÝ|o||Opak: starý|young
+ČERVENÝ|o|🔴|Farba|red
+MODRÝ|o|🔵|Farba neba|blue
+ZELENÝ|o|🟢|Farba trávy|green
+ŽLTÝ|o|🟡|Farba slnka|yellow
+BIELY|o|⚪|Farba snehu|white
+ČIERNY|o|⚫|Farba noci|black
+HNEDÝ|o|🟤|Farba čokolády|brown
+DVA|o|2️⃣|Číslo|two
+TRI|o|3️⃣|Číslo|three
+ŠTYRI|o|4️⃣|Číslo|four
+PÄŤ|o|5️⃣|Číslo|five
+ŠESŤ|o|6️⃣|Číslo|six
+SEDEM|o|7️⃣|Číslo|seven
+OSEM|o|8️⃣|Číslo|eight
+DEVÄŤ|o|9️⃣|Číslo|nine
+DESAŤ|o|🔟|Číslo|ten
+STO|o|💯|Číslo|hundred
+BRATISLAVA|k||Hlavné mesto|Bratislava
+SLOVENSKO|k|🇸🇰|Naša krajina|Slovakia
+TATRY|k||Vysoké hory|Tatras
+DUNAJ|k||Rieka v Bratislave|Danube
+VÁH|k||Najdlhšia rieka|Váh river
+KOŠICE|k||Mesto na východe|Košice
+HRAD|k|🏰|Starý kamenný dom|castle
+HALUŠKY|k||Národné jedlo|halušky
+BRYNDZA|k||Ovčí syr|bryndza
+FUJARA|k||Dlhý nástroj|fujara
+KROJ|k||Ľudový odev|folk costume
+ŽILINA|k||Mesto na severe|Žilina
+NITRA|k||Staré mesto|Nitra
+POPRAD|k||Mesto pod Tatrami|Poprad
+TRENČÍN|k||Hrad nad Váhom|Trenčín
+ČIČMANY|k||Dedina s ornamentmi|Čičmany
+JÁNOŠÍK|k||Zbojník|Jánošík
+KAPUSTNICA|k||Vianočná polievka|cabbage soup
+OPLATKY|k||Vianočné pečivo|wafers
+SLIVOVICA|k||Pálenka|plum brandy
+EURO|k|💶|Naše peniaze|euro
+KOLIBA|k||Chata pre pastierov|shepherd's hut
+OŠTIEPOK|k||Údený syr|smoked cheese
+DEVÍN|k||Hrad pri Dunaji|Devín
+LIPA|k||Slovenský strom|linden
+ÁNO|g||Opak: nie|yes
+NIE|g||Opak: áno|no
+ON|g||Zámeno: muž|he
+ONA|g||Zámeno: žena|she
+ONO|g||Zámeno: vec|it
+MY|g||Ja a ty|we
+VY|g||Ty a ty|you
+JA|g||Hovorím o sebe|I
+TY|g||Hovorím k tebe|you
+KTO|g||Otázka o človeku|who
+ČO|g||Otázka o veci|what
+KDE|g||Otázka o mieste|where
+KEĎ|g||Otázka o čase|when
+AKO|g||Otázka: spôsob|how
+ALE|g||Spojka: no|but
+ANI|g||Nie jeden, nie druhý|nor
+PRI|g||Predložka: blízko|at
+POD|g||Opak: nad|under
+NAD|g||Opak: pod|above
+PRED|g||Opak: za|before
+ZA|g||Opak: pred|behind
+BEZ|g||Opak: s|without
+DO|g||Ísť ... školy|to
+OD|g||Od rána ... večera|from
+NA|g||Kniha je ... stole|on
+PO|g||... daždi svieti slnko|after
+TU|g||Opak: tam|here
+TAM|g||Opak: tu|there
+UŽ|g||Opak: ešte nie|already
+LEN|g||Iba|only
+AJ|g||Aj ty|also
+ČAS|g||Hodiny ho ukazujú|time
+SEN|g||Vidíme ho v noci|dream
+DYM|g||Z ohňa|smoke
+HRA|g|🎲|Šach je ...|game
+ZOO|g||Zvieratá sú tu|zoo`;
+const POOL=RAW.trim().split('\n').map(function(l){const p=l.split('|');return{a:p[0].normalize('NFC'),t:TK[p[1]],e:p[2]||'',s:p[3]||'',en:p[4]||''};});
+const MODES={
+  easy:{label:'Ľahká',R:8,C:7,minLen:3,maxLen:6,pick:90,minWords:8,emoji:true,hints:3,swaps:2,
+    desc:'Malá mriežka, krátke slová a veľa obrázkov.',descEn:'A small grid, short words and many pictures.'},
+  medium:{label:'Stredná',R:10,C:8,minLen:3,maxLen:7,pick:100,minWords:12,emoji:true,hints:2,swaps:1,
+    desc:'Stredná mriežka a bežné slová.',descEn:'A medium grid with everyday words.'},
+  hard:{label:'Ťažká',R:11,C:9,minLen:4,maxLen:8,pick:120,minWords:15,emoji:false,hints:1,swaps:1,
+    desc:'Veľká mriežka, dlhšie slová a len slovné nápovedy.',descEn:'A big grid, longer words and text clues only.'}
+};
 
-function genPuzzle(topic,opts){
-  opts=opts||{};
-  const DIRS={A:[0,1],D:[1,0]};
-  const MAXD=opts.maxd||13;
-  const key=(r,c)=>(r+64)*128+(c+64);
-  const entries=POOL.filter(p=>!topic||topic==='all'||p[1]===topic)
-    .map(p=>({a:p[0].normalize('NFC').toLocaleUpperCase('sk'),q:p[2],en:p[3]}))
-    .filter(e=>{ const n=Array.from(e.a).length; return n<=(opts.maxLen||99) && n>=(opts.minLen||0); });
-  const target=Math.min(opts.target||15,Math.floor(entries.length*0.5));
-  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-  function can(grid,dirs,L,r,c,d){
-    const dr=DIRS[d][0], dc=DIRS[d][1], n=L.length;
-    if(grid.has(key(r-dr,c-dc))||grid.has(key(r+dr*n,c+dc*n))) return 0;
-    let inter=0;
-    for(let i=0;i<n;i++){
-      const rr=r+dr*i, cc=c+dc*i, g=grid.get(key(rr,cc));
-      if(g!==undefined){
-        if(g!==L[i]||dirs.get(key(rr,cc)).has(d)) return 0;
-        inter++;
-      }else if(d==='A'){
-        if(grid.has(key(rr-1,cc))||grid.has(key(rr+1,cc))) return 0;
-      }else{
-        if(grid.has(key(rr,cc-1))||grid.has(key(rr,cc+1))) return 0;
+function genPuzzle(topic,M){
+  const R=M.R,C=M.C,N=R*C;
+  const cands=POOL.filter(function(w){
+    if(topic!=='all'&&w.t!==topic) return false;
+    const n=Array.from(w.a).length; return n>=(w.t==='male'?2:M.minLen)&&n<=M.maxLen;
+  });
+  function attempt(){
+    const pick=shuffle(cands.slice()).slice(0,M.pick);
+    const L=pick.map(function(w){return Array.from(w.a);});
+    const T=new Uint8Array(N),CA=new Int16Array(N).fill(-1),CD=new Int16Array(N).fill(-1),DA=new Int16Array(N).fill(-1),DD=new Int16Array(N).fill(-1);
+    const CH=new Array(N).fill('');
+    const placed=[],usedW=new Set(),usedE=new Set();
+    function ev(wi,r,c,d,minCross){
+      const l=L[wi],n=l.length,dr=d,dc=1-d;
+      if(r+dr*(n-1)>=R||c+dc*(n-1)>=C) return null;
+      const kr=r-dr,kc=c-dc; if(kr<0||kc<0) return null;
+      const ki=kr*C+kc; let reuse=0,newClue=0;
+      if(T[ki]===2) return null;
+      if(T[ki]===1){ if((d===0?CA[ki]:CD[ki])!==-1) return null; reuse=1; } else newClue=1;
+      const er=r+dr*n,ec=c+dc*n; let endNew=0;
+      if(er<R&&ec<C){ const ei=er*C+ec; if(T[ei]===2) return null; if(T[ei]===0) endNew=1; }
+      let cross=0;
+      for(let i=0;i<n;i++){
+        const rr=r+dr*i,cc=c+dc*i,idx=rr*C+cc,t=T[idx];
+        if(t===1) return null;
+        if(t===2){ if(CH[idx]!==l[i]) return null; if((d===0?DA[idx]:DD[idx])!==-1) return null; cross++; }
+        else if(d===0){ if((rr>0&&T[idx-C]===2)||(rr<R-1&&T[idx+C]===2)) return null; }
+        else { if((cc>0&&T[idx-1]===2)||(cc<C-1&&T[idx+1]===2)) return null; }
       }
+      if(cross<minCross) return null;
+      return cross*5+reuse*4-newClue*1.5-endNew+n*0.6;
     }
-    return inter;
-  }
-  function build(list){
-    const grid=new Map(), dirs=new Map(), placed=[];
-    let tot=0, r0=0, r1=0, c0=0, c1=0;
-    function put(e,r,c,d){
-      const L=e.L, dr=DIRS[d][0], dc=DIRS[d][1];
-      for(let i=0;i<L.length;i++){
-        const k=key(r+dr*i,c+dc*i);
-        grid.set(k,L[i]);
-        if(!dirs.has(k)) dirs.set(k,new Set());
-        dirs.get(k).add(d);
-      }
-      r0=Math.min(r0,r); c0=Math.min(c0,c);
-      r1=Math.max(r1,r+dr*(L.length-1)); c1=Math.max(c1,c+dc*(L.length-1));
-      placed.push({e:e,r:r,c:c,d:d});
+    function ap(wi,r,c,d){
+      const l=L[wi],n=l.length,dr=d,dc=1-d,id=placed.length;
+      const ki=(r-dr)*C+(c-dc); T[ki]=1; if(d===0) CA[ki]=id; else CD[ki]=id;
+      for(let i=0;i<n;i++){ const idx=(r+dr*i)*C+(c+dc*i); T[idx]=2; CH[idx]=l[i]; if(d===0) DA[idx]=id; else DD[idx]=id; }
+      const er=r+dr*n,ec=c+dc*n; if(er<R&&ec<C&&T[er*C+ec]===0) T[er*C+ec]=1;
+      placed.push({wi:wi,r:r,c:c,d:d}); usedW.add(wi);
+      if(M.emoji&&pick[wi].e) usedE.add(pick[wi].e);
     }
-    put(list[0],0,0,'A');
-    const rest=list.slice(1);
-    for(let pass=0;pass<3;pass++){
-      for(let wi=rest.length-1;wi>=0;wi--){
-        const e=rest[wi], L=e.L;
-        let best=null, bs=-1e9;
-        for(const kv of grid){
-          const ch=kv[1], r=Math.floor(kv[0]/128)-64, c=(kv[0]%128)-64;
-          for(let i=0;i<L.length;i++){
-            if(L[i]!==ch) continue;
-            for(const d of ['A','D']){
-              const dr=DIRS[d][0], dc=DIRS[d][1];
-              const sr=r-dr*i, sc=c-dc*i;
-              const n=can(grid,dirs,L,sr,sc,d); if(!n) continue;
-              const er=sr+dr*(L.length-1), ec=sc+dc*(L.length-1);
-              const h=Math.max(r1,er)-Math.min(r0,sr)+1, w=Math.max(c1,ec)-Math.min(c0,sc)+1;
-              if(h>MAXD||w>MAXD) continue;
-              const s=n*3-Math.max(h,w)+Math.random()*2;
-              if(s>bs){ bs=s; best=[sr,sc,d,n]; }
-            }
-          }
+    const firsts=[];
+    for(let i=0;i<pick.length;i++) if(L[i].length>=Math.min(5,M.maxLen)) firsts.push(i);
+    shuffle(firsts);
+    let started=false;
+    for(const wi of firsts){ const r0=1+Math.floor(Math.random()*2); if(ev(wi,r0,1,0,0)!==null){ ap(wi,r0,1,0); started=true; break; } }
+    if(!started) return null;
+    let phase=1;
+    for(;;){
+      let best=null,bs=-1e9;
+      for(let wi=0;wi<pick.length;wi++){
+        if(usedW.has(wi)) continue;
+        if(M.emoji&&pick[wi].e&&usedE.has(pick[wi].e)) continue;
+        for(let d=0;d<2;d++) for(let r=0;r<R;r++) for(let c=0;c<C;c++){
+          const s=ev(wi,r,c,d,phase===1?1:0);
+          if(s!==null){ const sc=s+Math.random()*2.5+((M.emoji&&pick[wi].e)?1.5:0); if(sc>bs){bs=sc;best=[wi,r,c,d];} }
         }
-        if(best){ put(e,best[0],best[1],best[2]); tot+=best[3]; rest.splice(wi,1); }
       }
+      if(best){ ap(best[0],best[1],best[2],best[3]); continue; }
+      if(phase===1){ phase=2; continue; }
+      break;
     }
-    return {placed:placed,tot:tot,r0:r0,r1:r1,c0:c0,c1:c1};
+    return {R:R,C:C,T:T,CA:CA,CD:CD,DA:DA,DD:DD,CH:CH,placed:placed,pick:pick,L:L};
   }
-  function verify(res){
-    const G=new Map();
-    for(const p of res.placed){
-      const dr=DIRS[p.d][0], dc=DIRS[p.d][1];
-      for(let i=0;i<p.e.L.length;i++) G.set(key(p.r+dr*i,p.c+dc*i),p.e.L[i]);
-    }
-    const expect=new Set(res.placed.map(p=>p.r+','+p.c+','+p.d+','+p.e.a));
-    let found=0;
-    for(let r=res.r0;r<=res.r1;r++) for(let c=res.c0;c<=res.c1;c++){
-      if(!G.has(key(r,c))) continue;
-      if(!G.has(key(r,c-1)) && G.has(key(r,c+1))){
-        let s='', k=c; while(G.has(key(r,k))){ s+=G.get(key(r,k)); k++; }
-        if(!expect.has(r+','+c+',A,'+s)) return false; found++;
-      }
-      if(!G.has(key(r-1,c)) && G.has(key(r+1,c))){
-        let s='', k=r; while(G.has(key(k,c))){ s+=G.get(key(k,c)); k++; }
-        if(!expect.has(r+','+c+',D,'+s)) return false; found++;
+  function verify(g){
+    const R=g.R,C=g.C,T=g.T,CA=g.CA,CD=g.CD,DA=g.DA,DD=g.DD,placed=g.placed;
+    for(let r=0;r<R;r++){ let c=0;
+      while(c<C){
+        if(T[r*C+c]!==2){c++;continue;}
+        let e=c; while(e<C&&T[r*C+e]===2) e++;
+        const len=e-c,i0=r*C+c;
+        if(len>=2){
+          const w=DA[i0]; if(w<0) return false; const p=placed[w];
+          if(p.d!==0||p.r!==r||p.c!==c||g.L[p.wi].length!==len) return false;
+          const ki=r*C+c-1; if(c<1||T[ki]!==1||CA[ki]!==w) return false;
+          for(let k=c;k<e;k++) if(DA[r*C+k]!==w||g.CH[r*C+k]!==g.L[p.wi][k-c]) return false;
+        } else { if(DA[i0]!==-1||DD[i0]===-1) return false; }
+        c=e;
       }
     }
-    return found===res.placed.length;
+    for(let c=0;c<C;c++){ let r=0;
+      while(r<R){
+        if(T[r*C+c]!==2){r++;continue;}
+        let e=r; while(e<R&&T[e*C+c]===2) e++;
+        const len=e-r,i0=r*C+c;
+        if(len>=2){
+          const w=DD[i0]; if(w<0) return false; const p=placed[w];
+          if(p.d!==1||p.r!==r||p.c!==c||g.L[p.wi].length!==len) return false;
+          const ki=(r-1)*C+c; if(r<1||T[ki]!==1||CD[ki]!==w) return false;
+          for(let k=r;k<e;k++) if(DD[k*C+c]!==w||g.CH[k*C+c]!==g.L[p.wi][k-r]) return false;
+        } else { if(DD[i0]!==-1||DA[i0]===-1) return false; }
+        r=e;
+      }
+    }
+    return true;
   }
-  let best=null, bestS=-1e9;
-  const start=performance.now();
+  function quality(g){
+    let letters=0,blanks=0; for(let i=0;i<N;i++){ if(g.T[i]===2) letters++; else if(g.T[i]===0) blanks++; }
+    return letters+2*g.placed.length-0.8*blanks;
+  }
+  const t0=Date.now(); let best=null,bq=-1e9;
   for(;;){
-    const pick=shuffle(entries.slice()).slice(0,opts.pick||34).map(e=>({a:e.a,q:e.q,en:e.en,L:Array.from(e.a),k:0}));
-    pick.forEach(e=>{ e.k=e.L.length+Math.random()*5; });
-    pick.sort((x,y)=>y.k-x.k);
-    const res=build(pick);
-    const h=res.r1-res.r0+1, w=res.c1-res.c0+1;
-    const s=res.placed.length*10+res.tot*2-(h+w)-Math.abs(h-w);
-    if(s>bestS && verify(res)){ best=res; bestS=s; }
-    const t=performance.now()-start;
-    if(best && ((t>350 && best.placed.length>=target) || t>900)) break;
+    const g=attempt();
+    if(g&&verify(g)){ const q=quality(g); if(q>bq){bq=q;best=g;} }
+    const el=Date.now()-t0;
+    if(best&&((el>380&&best.placed.length>=M.minWords)||el>800)) break;
+    if(!best&&el>3000) break;
   }
-  return {
-    w:best.c1-best.c0+1, h:best.r1-best.r0+1,
-    words:best.placed.map(p=>({a:p.e.a,r:p.r-best.r0,c:p.c-best.c0,d:p.d,q:p.e.q,en:p.e.en}))
-  };
+  if(!best) return null;
+  const words=best.placed.map(function(p,i){
+    const w=best.pick[p.wi];
+    return {a:w.a,s:w.s,en:w.en,e:w.e,r:p.r,c:p.c,d:p.d,len:best.L[p.wi].length,idx:i};
+  });
+  const cells=[];
+  for(let i=0;i<N;i++){
+    const t=best.T[i];
+    if(t===2) cells.push({k:'l',ch:best.CH[i],a:best.DA[i],d:best.DD[i]});
+    else if(t===1) cells.push({k:'x',ca:best.CA[i],cd:best.CD[i]});
+    else cells.push({k:'b'});
+  }
+  return {R:R,C:C,cells:cells,words:words};
 }
 /*GEN-END*/
 
-/* ---------- state ---------- */
-let R=0, C=0, words=[], cells=[], allCells=[], order=[], across=[], down=[], total=0;
-let act={r:0,c:0,d:'A'};
-let lenient=true, showEn=true, instant=true, solved=false, topic='all', mode='medium', dl=null;
-const MODES={
-  easy:{label:'Ľahká',maxd:10,pick:16,target:9,maxLen:7,instant:true,lenient:true,hints:true,
-    desc:'Malá mriežka a krátke slová. Zlé písmeno sa hneď zatrasie.',descEn:'A small grid with short words. A wrong letter shakes right away.'},
-  medium:{label:'Stredná',maxd:12,pick:26,target:14,maxLen:10,instant:true,lenient:true,hints:true,
-    desc:'Stredná mriežka a bežné slová. Zlé písmeno sa hneď zatrasie.',descEn:'A medium grid with everyday words. A wrong letter shakes right away.'},
-  hard:{label:'Ťažká',maxd:13,pick:40,target:19,minLen:4,maxLen:13,instant:false,lenient:false,hints:false,
-    desc:'Veľká mriežka a dlhé slová. Chyby ukáže až tlačidlo Skontrolovať. Diakritika musí byť presná.',descEn:'A big grid with long words. Mistakes show only when you press Check. Accents must be exact.'}
-};
 const TOPICS={all:'Všetko',zvierata:'Zvieratá',jedlo:'Jedlo a pitie',dom:'Dom a veci',clovek:'Človek a oblečenie',slovesa:'Slovesá',priroda:'Príroda a čas',opaky:'Opaky, farby a čísla',slovensko:'Slovensko'};
-let elapsed=0, base=0, t0=0, tInt=null;
-const PK='krizovka-prefs';
+const MAXM=3, TRAY=5, TRAYMAX=8;
+let mode='medium', topic='all', showEn=true, puzzleNo=0;
+let G=null, st=null, M=null;
+const PK='krizovka-prefs', NK='krizovka-no';
 
-/* ---------- DOM ---------- */
-const wrap=$('wrap'), gridEl=$('grid'), sink=$('sink'), timeEl=$('time'), progEl=$('prog'), barEl=$('bar');
-const nowDir=$('nowDir'), nowQ=$('nowQ'), nowEn=$('nowEn'), statusEl=$('status');
-const winEl=$('win'), winText=$('winText'), tEn=$('tEn'), tLen=$('tLen'), tInst=$('tInst'), bDl=$('bDl'), clBox=$('cl');
+/* ---------- storage ---------- */
+function loadPrefs(){
+  try{
+    const s=JSON.parse(localStorage.getItem(PK)||'null');
+    if(s){ if(s.md&&MODES[s.md]) mode=s.md; if(s.tp&&TOPICS[s.tp]) topic=s.tp; if(typeof s.en==='boolean') showEn=s.en; }
+    puzzleNo=parseInt(localStorage.getItem(NK)||'0',10)||0;
+  }catch(e){}
+}
+function savePrefs(){ try{ localStorage.setItem(PK,JSON.stringify({md:mode,tp:topic,en:showEn})); localStorage.setItem(NK,String(puzzleNo)); }catch(e){} }
 
-function clueItem(w){
-  const li=document.createElement('li');
-  const b=document.createElement('button'); b.type='button'; b.className='clue';
-  const num=document.createElement('span'); num.className='num'; num.textContent=w.num;
-  const txt=document.createElement('span'); txt.className='txt';
-  const q=document.createElement('span'); q.className='q'; q.textContent=w.q+' ';
-  const len=document.createElement('span'); len.className='len'; len.textContent='('+w.len+')';
-  q.appendChild(len);
-  const en=document.createElement('span'); en.className='en'; en.textContent=w.en;
-  txt.appendChild(q); txt.appendChild(en);
-  b.appendChild(num); b.appendChild(txt);
-  b.addEventListener('click',()=>{ gotoWord(w); focusSink(); });
-  li.appendChild(b); w.btn=b; return li;
+/* ---------- helpers ---------- */
+const wrap=$('wrap'), gridEl=$('grid'), trayEl=$('tray'), capEl=$('cap');
+function wcells(w){ const out=[]; for(let t=0;t<w.len;t++) out.push((w.r+(w.d===1?t:0))*G.C+(w.c+(w.d===1?0:t))); return out; }
+function lettersLeft(){ const a=[]; G.cells.forEach(function(c){ if(c.k==='l'&&!c.solved) a.push(c.ch); }); return a; }
+function emptyCell(i){ const c=G.cells[i]; return c&&c.k==='l'&&!c.solved&&!c.tile&&!c.wrong; }
+function activeWord(){
+  if(!st||!st.act) return null;
+  const c=G.cells[st.act.i]; if(!c||c.k!=='l') return null;
+  const wi=st.act.d===0?c.a:c.d; return wi>=0?G.words[wi]:(c.a>=0?G.words[c.a]:(c.d>=0?G.words[c.d]:null));
+}
+function supply(){
+  const arr=lettersLeft();
+  const rm=function(ch){ const k=arr.indexOf(ch); if(k>=0) arr.splice(k,1); };
+  st.tray.forEach(function(t){rm(t.ch);});
+  st.pend.forEach(function(t){rm(t.ch);});
+  return arr;
+}
+function draw(k,avoid){
+  let a=shuffle(supply());
+  if(avoid&&avoid.size){ const pref=a.filter(function(x){return !avoid.has(x);}), rest=a.filter(function(x){return avoid.has(x);}); a=pref.concat(rest); }
+  return a.slice(0,k).map(function(ch){ return {id:st.nid++,ch:ch}; });
+}
+function refill(avoid){ const need=TRAY-st.tray.length; if(need>0) st.tray=st.tray.concat(draw(need,avoid)); }
+function reconcile(){
+  const need={}; lettersLeft().forEach(function(ch){need[ch]=(need[ch]||0)+1;});
+  const have={}; st.tray.forEach(function(t){have[t.ch]=(have[t.ch]||0)+1;});
+  st.pend.forEach(function(t){have[t.ch]=(have[t.ch]||0)+1;});
+  Object.keys(have).forEach(function(ch){
+    let extra=have[ch]-(need[ch]||0);
+    while(extra>0){
+      let k=-1; for(let j=st.tray.length-1;j>=0;j--) if(st.tray[j].ch===ch){k=j;break;}
+      if(k>=0){ st.tray.splice(k,1); }
+      else { let done=false; st.pend.forEach(function(t,i){ if(!done&&t.ch===ch){ G.cells[i].tile=null; st.pend.delete(i); done=true; } }); }
+      extra--;
+    }
+  });
 }
 
 /* ---------- new game ---------- */
-function startGame(){
-  const P=genPuzzle(topic,MODES[mode]);
-  R=P.h; C=P.w;
-  words=P.words.map((w,i)=>({id:i,a:w.a,r:w.r,c:w.c,d:w.d,q:w.q,en:w.en,len:Array.from(w.a).length,cells:[],num:0,btn:null}));
-  cells=Array.from({length:R},()=>Array(C).fill(null));
-  for(const w of words){
-    const L=Array.from(w.a);
-    for(let i=0;i<w.len;i++){
-      const r=w.r+(w.d==='D'?i:0), c=w.c+(w.d==='A'?i:0);
-      if(!cells[r][c]) cells[r][c]={r:r,c:c,ch:L[i],A:null,D:null,num:0,val:'',st:'',rev:false,el:null,l:null};
-      cells[r][c][w.d]=w;
-      w.cells.push([r,c]);
-    }
-  }
-  let counter=0;
-  for(let r=0;r<R;r++) for(let c=0;c<C;c++){
-    const cell=cells[r][c]; if(!cell) continue;
-    const starts=[cell.A,cell.D].filter(w=>w && w.r===r && w.c===c);
-    if(starts.length){ counter++; cell.num=counter; starts.forEach(w=>{ w.num=counter; }); }
-  }
-  across=words.filter(w=>w.d==='A').sort((a,b)=>a.num-b.num);
-  down=words.filter(w=>w.d==='D').sort((a,b)=>a.num-b.num);
-  order=across.concat(down);
-  allCells=[]; cells.forEach(row=>row.forEach(c=>{ if(c) allCells.push(c); }));
-  total=allCells.length;
+function newGame(){
+  M=MODES[mode];
+  const P=genPuzzle(topic,M);
+  if(!P){ capEl.textContent='Táto téma je pre túto úroveň príliš malá. Zvoľ inú.'; return; }
+  G=P; G.words.forEach(function(w){w.done=false;});
+  G.cells.forEach(function(c){ c.solved=false; c.tile=null; c.wrong=false; c.pop=false; });
+  st={tray:[],pend:new Map(),sel:null,act:null,armed:false,mistakes:0,score:0,hints:M.hints,swaps:M.swaps,done:false,lock:false,nid:1,armedNew:false};
+  G.maxScore=G.cells.filter(function(c){return c.k==='l';}).length*10+G.words.length*20;
+  puzzleNo++; savePrefs();
+  buildGrid();
+  refill();
+  const first=G.words[0]; setActive(wcells(first)[0],first.d); st.armed=false;
+  $('ovEnd').hidden=true;
+  render();
+}
 
-  gridEl.textContent=''; $('cA').textContent=''; $('cD').textContent='';
-  $('gridwrap').style.setProperty('--n',C);
-  for(let r=0;r<R;r++) for(let c=0;c<C;c++){
-    const cell=cells[r][c];
+function buildGrid(){
+  gridEl.textContent='';
+  gridEl.style.setProperty('--c',G.C);
+  G.cells.forEach(function(c,i){
     const el=document.createElement('div');
-    if(!cell){ el.className='blank'; gridEl.appendChild(el); continue; }
-    el.className='cell'; el.dataset.r=r; el.dataset.c=c; el.setAttribute('role','gridcell');
-    if(cell.num){ const n=document.createElement('i'); n.className='n'; n.textContent=cell.num; el.appendChild(n); }
-    const l=document.createElement('span'); l.className='l'; el.appendChild(l);
-    el.addEventListener('animationend',()=>el.classList.remove('shake'));
-    cell.el=el; cell.l=l; gridEl.appendChild(el);
+    c.el=el; c.i=i;
+    if(c.k==='b'){ el.className='cell blank'; }
+    else if(c.k==='l'){
+      el.className='cell l'; el.setAttribute('role','gridcell');
+      el.addEventListener('click',function(){ onCell(i); });
+    } else {
+      el.className='cell clue';
+      const hasA=c.ca>=0, hasD=c.cd>=0;
+      if(hasA&&hasD){
+        el.appendChild(clueNode(G.words[c.ca],'half a'));
+        el.appendChild(clueNode(G.words[c.cd],'half d'));
+        const ar=document.createElement('i'); ar.className='ar'; el.appendChild(ar);
+        const ad=document.createElement('i'); ad.className='ad'; el.appendChild(ad);
+      } else if(hasA||hasD){
+        el.appendChild(clueNode(G.words[hasA?c.ca:c.cd],'one'));
+        const ar=document.createElement('i'); ar.className=hasA?'ar':'ad'; el.appendChild(ar);
+      }
+    }
+    gridEl.appendChild(el);
+  });
+}
+function clueNode(w,cls){
+  const d=document.createElement('div'); d.className=cls+(w.d===0?' a':' d')+'';  d.dataset.w=w.idx;
+  const sp=document.createElement('span');
+  if(M.emoji&&w.e){ sp.className='emo'; sp.textContent=w.e; } else { sp.className='txt'; sp.textContent=w.s; const lw=Math.max.apply(null,w.s.split(/\s+/).map(function(x){return x.length;})); let k=lw>=9?.66:lw>=7?.8:1; if(cls.indexOf('half')>=0){ if(w.s.length>20) k*=.72; else if(w.s.length>12) k*=.85; } sp.style.setProperty('--k',String(k)); }
+  d.appendChild(sp);
+  d.addEventListener('click',function(){ onClue(w.idx); });
+  return d;
+}
+
+/* ---------- selection ---------- */
+function setActive(i,d){
+  const c=G.cells[i]; if(!c||c.k!=='l') return;
+  if(d===undefined) d=st.act?st.act.d:0;
+  if(d===0&&c.a<0) d=1;
+  if(d===1&&c.d<0) d=0;
+  st.act={i:i,d:d};
+}
+function advance(){
+  const w=activeWord(); if(!w) return false;
+  const cs=wcells(w), pos=cs.indexOf(st.act.i);
+  for(let k=pos+1;k<cs.length;k++) if(emptyCell(cs[k])){ st.act.i=cs[k]; return true; }
+  for(let k=0;k<pos;k++) if(emptyCell(cs[k])){ st.act.i=cs[k]; return true; }
+  return false;
+}
+function place(tid,i){
+  const k=st.tray.findIndex(function(t){return t.id===tid;}); if(k<0||!emptyCell(i)) return false;
+  const t=st.tray.splice(k,1)[0]; G.cells[i].tile=t; st.pend.set(i,t); return true;
+}
+function unplace(i){
+  const t=st.pend.get(i); if(!t) return;
+  st.pend.delete(i); G.cells[i].tile=null; st.tray.push(t);
+}
+function onCell(i){
+  if(!st||st.lock||st.done) return;
+  const c=G.cells[i];
+  if(c.tile){ unplace(i); setActive(i); st.armed=false; render(); return; }
+  if(c.wrong) return;
+  if(st.sel!=null&&emptyCell(i)&&place(st.sel,i)){
+    st.sel=null; setActive(i); st.armed=false; render(); return;
   }
-  across.forEach(w=>$('cA').appendChild(clueItem(w)));
-  down.forEach(w=>$('cD').appendChild(clueItem(w)));
-  $('sub').textContent=words.length+' hesiel · '+MODES[mode].label+' · '+TOPICS[topic];
-
-  stopTimer(); elapsed=0; base=0; timeEl.textContent=fmt(0);
-  solved=false; winEl.hidden=true; gridEl.classList.remove('done');
-  clBox.scrollTop=0; say('');
-  gotoWord(order[0]);
+  if(st.act&&st.act.i===i){ const o=st.act.d===0?1:0; if((o===0&&c.a>=0)||(o===1&&c.d>=0)) st.act.d=o; }
+  else setActive(i);
+  st.armed=emptyCell(i); render();
 }
-
-/* ---------- helpers ---------- */
-function curWord(){
-  const cell=cells[act.r][act.c];
-  const w=cell[act.d] || cell[act.d==='A'?'D':'A'];
-  act.d=w.d; return w;
+function onClue(wi){
+  if(!st||st.lock||st.done) return;
+  const w=G.words[wi], cs=wcells(w);
+  let t=cs.find(function(j){return emptyCell(j);}); if(t===undefined) t=cs[0];
+  setActive(t,w.d); st.armed=st.sel==null&&emptyCell(t); render();
 }
-const same=(a,b)=> lenient ? strip(a)===strip(b) : a===b;
-const say=(t,en)=>{ statusEl.textContent=t+(en&&showEn?'  ·  '+en:''); };
-const fine=window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
-const SENT='​';
-function resetSink(){ sink.value=SENT; try{ sink.setSelectionRange(1,1); }catch(e){} }
-function focusSink(){ try{ sink.focus({preventScroll:true}); }catch(e){} resetSink(); }
-function refocus(){ if(fine) focusSink(); }
-
-/* ---------- timer ---------- */
-function tick(){ elapsed=base+Math.floor((Date.now()-t0)/1000); timeEl.textContent=fmt(elapsed); }
-function startTimer(){ if(tInt||solved) return; t0=Date.now(); base=elapsed; tInt=setInterval(tick,1000); }
-function stopTimer(){ if(tInt){ clearInterval(tInt); tInt=null; } }
-
-/* ---------- preferences ---------- */
-function loadPrefs(){
-  try{ const s=JSON.parse(localStorage.getItem(PK)||'null'); if(s){ lenient=s.len!==false; instant=s.ins!==false; if(typeof s.en==='boolean') showEn=s.en; if(s.tp && TOPICS[s.tp]) topic=s.tp; if(s.md && MODES[s.md]) mode=s.md; } }catch(e){}
-}
-function savePrefs(){
-  try{ localStorage.setItem(PK,JSON.stringify({len:lenient,en:showEn,tp:topic,md:mode,ins:instant})); }catch(e){}
-}
-
-/* ---------- render ---------- */
-function paint(){
-  const aw=curWord();
-  const inWord=new Set(aw.cells.map(rc=>rc[0]*C+rc[1]));
-  let filled=0;
-  for(const cell of allCells){
-    const el=cell.el;
-    el.classList.toggle('sel',inWord.has(cell.r*C+cell.c));
-    el.classList.toggle('cur',cell.r===act.r && cell.c===act.c);
-    el.classList.toggle('bad',cell.st==='bad');
-    el.classList.toggle('rev',cell.rev);
-    cell.l.textContent=cell.val;
-    if(cell.val) filled++;
+function onTile(id){
+  if(!st||st.lock||st.done) return;
+  if(st.armed&&st.act&&emptyCell(st.act.i)){
+    place(id,st.act.i); if(!advance()) st.armed=false; render(); return;
   }
-  for(const w of words){
-    w.btn.classList.toggle('active',w===aw);
-    w.btn.classList.toggle('filled',w.cells.every(rc=>cells[rc[0]][rc[1]].val));
-  }
-  nowDir.textContent=aw.num+' · '+(aw.d==='A'?'Vodorovne':'Zvisle');
-  nowQ.textContent=aw.q+' ('+aw.len+')';
-  nowEn.textContent=aw.en;
-  progEl.textContent=filled+' / '+total;
-  barEl.style.width=(filled/total*100)+'%';
-  keepVisible(aw.btn);
-}
-function keepVisible(btn){
-  if(clBox.scrollHeight<=clBox.clientHeight+2) return;
-  const b=btn.getBoundingClientRect(), p=clBox.getBoundingClientRect();
-  if(b.top<p.top) clBox.scrollTop-=p.top-b.top+8;
-  else if(b.bottom>p.bottom) clBox.scrollTop+=b.bottom-p.bottom+8;
-}
-function allCorrect(){ return allCells.every(c=>c.val && same(c.val,c.ch)); }
-function checkSolved(){
-  const ok=allCorrect();
-  if(ok && !solved){
-    solved=true; stopTimer();
-    const rv=allCells.filter(c=>c.rev).length;
-    winText.textContent='Krížovka je vyriešená. Čas '+fmt(elapsed)+'.'+(rv?' Odhalené písmená: '+rv+'.':'')+(showEn?'  ·  Solved! Time '+fmt(elapsed)+'.':'');
-    winEl.hidden=false; gridEl.classList.add('done');
-  }else if(!ok && solved){
-    solved=false; winEl.hidden=true; gridEl.classList.remove('done');
-  }
-}
-function update(){ say(''); paint(); checkSolved(); }
-
-/* ---------- movement ---------- */
-function select(r,c,d){
-  const cell=cells[r] && cells[r][c]; if(!cell) return;
-  d=d||act.d;
-  if(!cell[d]) d=d==='A'?'D':'A';
-  act={r:r,c:c,d:d}; paint();
-}
-function toggleDir(){
-  const cell=cells[act.r][act.c]; const o=act.d==='A'?'D':'A';
-  if(cell[o]){ act.d=o; paint(); }
-}
-function gotoWord(w){
-  const t=w.cells.find(rc=>!cells[rc[0]][rc[1]].val)||w.cells[0];
-  act={r:t[0],c:t[1],d:w.d}; paint();
-}
-function jumpWord(delta){
-  const w=curWord(); let i=order.indexOf(w);
-  i=(i+delta+order.length)%order.length; gotoWord(order[i]);
-}
-function stepWord(delta){
-  const w=curWord();
-  const i=w.cells.findIndex(rc=>rc[0]===act.r && rc[1]===act.c);
-  const j=i+delta; if(j<0||j>=w.len) return false;
-  act={r:w.cells[j][0],c:w.cells[j][1],d:w.d}; return true;
-}
-function arrow(k){
-  const m={ArrowLeft:[0,-1,'A'],ArrowRight:[0,1,'A'],ArrowUp:[-1,0,'D'],ArrowDown:[1,0,'D']}[k];
-  const dr=m[0], dc=m[1], d=m[2];
-  let r=act.r+dr, c=act.c+dc;
-  while(r>=0 && r<R && c>=0 && c<C && !cells[r][c]){ r+=dr; c+=dc; }
-  if(r<0||r>=R||c<0||c>=C){
-    if(cells[act.r][act.c][d]){ act.d=d; paint(); }
-    return;
-  }
-  select(r,c,d);
-}
-
-/* ---------- editing ---------- */
-function typeLetter(ch){
-  const cell=cells[act.r][act.c];
-  let L=ch.toLocaleUpperCase('sk');
-  if(Array.from(L).length!==1) return;
-  if(lenient && strip(L)===strip(cell.ch)) L=cell.ch;
-  cell.val=L; cell.st=''; cell.rev=false;
-  const wrong=instant && !same(L,cell.ch);
-  if(wrong) cell.st='bad';
-  startTimer(); stepWord(1); update();
-  if(wrong) shake(cell);
-}
-function back(){
-  const cell=cells[act.r][act.c];
-  if(cell.val){ cell.val=''; cell.st=''; cell.rev=false; }
-  else if(stepWord(-1)){ const p=cells[act.r][act.c]; p.val=''; p.st=''; p.rev=false; }
-  update();
-}
-function clearCell(){
-  const cell=cells[act.r][act.c];
-  cell.val=''; cell.st=''; cell.rev=false; update();
+  st.sel=(st.sel===id)?null:id; render();
 }
 
 /* ---------- actions ---------- */
-function check(){
-  let bad=0, empty=0;
-  for(const c of allCells){
-    if(!c.val){ empty++; c.st=''; }
-    else if(!same(c.val,c.ch)){ c.st='bad'; bad++; }
-    else c.st='';
-  }
-  paint();
-  if(bad) say(bad+' '+pl(bad,['nesprávne písmeno','nesprávne písmená','nesprávnych písmen'])+', označené červenou.', bad+' wrong '+(bad===1?'letter':'letters')+', marked in red.');
-  else if(empty) say('Zatiaľ je všetko správne. '+pl(empty,['Chýba','Chýbajú','Chýba'])+' ešte '+empty+' '+pl(empty,['písmeno','písmená','písmen'])+'.', 'All correct so far. '+empty+' '+(empty===1?'letter':'letters')+' left.');
-  else say('Všetko sedí.','All correct.');
+function submit(){
+  if(!st||st.lock||st.done||st.pend.size===0) return;
+  st.lock=true; st.sel=null;
+  const wrongs=[],touched=new Set(); let gain=0,bonus=0;
+  st.pend.forEach(function(t,i){
+    const c=G.cells[i];
+    if(t.ch===c.ch){ c.solved=true; c.tile=null; c.pop=true; gain+=10; if(c.a>=0) touched.add(c.a); if(c.d>=0) touched.add(c.d); st.pend.delete(i); }
+    else { c.wrong=true; wrongs.push(i); }
+  });
+  st.mistakes+=wrongs.length; st.score+=gain;
+  touched.forEach(function(wi){
+    const w=G.words[wi];
+    if(!w.done&&wcells(w).every(function(j){return G.cells[j].solved;})){ w.done=true; bonus+=20; }
+  });
+  st.score+=bonus;
+  render();
+  setTimeout(function(){
+    wrongs.forEach(function(i){ const t=st.pend.get(i); G.cells[i].wrong=false; G.cells[i].tile=null; st.pend.delete(i); if(t) st.tray.push(t); });
+    G.cells.forEach(function(c){c.pop=false;});
+    refill(); st.lock=false; st.armed=false; render(); checkEnd();
+  },wrongs.length?900:380);
 }
-function revealLetter(){
-  const cell=cells[act.r][act.c];
-  if(cell.val!==cell.ch){ cell.val=cell.ch; cell.rev=true; cell.st=''; }
-  startTimer(); update();
+function allSolved(){ return lettersLeft().length===0; }
+function checkEnd(){
+  if(st.done) return;
+  if(allSolved()){ st.done=true; showEnd(true); }
+  else if(st.mistakes>=MAXM){ st.done=true; showEnd(false); }
 }
-function revealWord(){
-  if(mode==='hard') return;
-  const w=curWord();
-  for(const rc of w.cells){ const cell=cells[rc[0]][rc[1]]; if(cell.val!==cell.ch){ cell.val=cell.ch; cell.rev=true; cell.st=''; } }
-  startTimer(); update();
+function hint(){
+  if(!st||st.lock||st.done||st.hints<=0) return;
+  let i=null;
+  if(st.act&&G.cells[st.act.i].k==='l'&&!G.cells[st.act.i].solved) i=st.act.i;
+  if(i===null){ const left=[]; G.cells.forEach(function(c,j){ if(c.k==='l'&&!c.solved) left.push(j); }); if(!left.length) return; i=left[Math.floor(Math.random()*left.length)]; }
+  const c=G.cells[i];
+  if(c.tile) unplace(i);
+  c.solved=true; c.pop=true; st.score+=5; st.hints--;
+  [c.a,c.d].forEach(function(wi){
+    if(wi>=0){ const w=G.words[wi]; if(!w.done&&wcells(w).every(function(j){return G.cells[j].solved;})){ w.done=true; st.score+=20; } }
+  });
+  reconcile(); refill();
+  if(st.act&&st.act.i===i) advance();
+  render();
+  setTimeout(function(){ c.pop=false; render(); },500);
+  checkEnd();
 }
-function applyToggles(){
-  tEn.setAttribute('aria-pressed',String(showEn));
-  tLen.setAttribute('aria-pressed',String(lenient));
-  tInst.setAttribute('aria-pressed',String(instant));
-  wrap.classList.toggle('show-en',showEn);
-  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  $('modeDesc').textContent=MODES[mode].desc;
-  $('modeDescEn').textContent=MODES[mode].descEn;
-  $('bWord').disabled=(mode==='hard');
+function swap(){
+  if(!st||st.lock||st.done||st.swaps<=0) return;
+  const old=new Set(st.tray.map(function(t){return t.ch;}));
+  st.tray=[]; st.sel=null; st.swaps--; refill(old); render();
+}
+function more(){
+  if(!st||st.lock||st.done||st.tray.length+st.pend.size>=TRAYMAX) return;
+  st.tray=st.tray.concat(draw(1)); render();
+}
+function typed(ch){
+  if(!st||st.lock||st.done||!st.act||!emptyCell(st.act.i)) return;
+  const up=ch.toLocaleUpperCase('sk');
+  let t=st.tray.find(function(x){return x.ch===up;})||st.tray.find(function(x){return strip(x.ch)===strip(up);});
+  if(!t) return;
+  place(t.id,st.act.i); if(!advance()) st.armed=false; render();
+}
+function back(){
+  if(!st||st.lock||st.done||!st.act) return;
+  if(G.cells[st.act.i].tile){ unplace(st.act.i); render(); return; }
+  const w=activeWord(); if(!w) return;
+  const cs=wcells(w), pos=cs.indexOf(st.act.i);
+  for(let k=pos-1;k>=0;k--){ if(G.cells[cs[k]].tile){ st.act.i=cs[k]; unplace(cs[k]); render(); return; } }
 }
 
-/* ---------- feedback, modes, download ---------- */
-function shake(cell){
-  const el=cell.el; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-}
-function setMode(m){
-  const d=MODES[m]; if(!d) return;
-  mode=m; lenient=d.lenient; instant=d.instant; showEn=d.hints;
-  applyToggles(); savePrefs(); startGame();
-}
-/*WS-START*/
-function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function worksheetHTML(){
-  const css='*{box-sizing:border-box}body{margin:0;padding:24px;font-family:system-ui,Arial,sans-serif;color:#111;background:#fff;line-height:1.4}'+
-    'h1{margin:0 0 4px;font-size:30px}.meta{margin:0 0 14px;color:#555}.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:18px}'+
-    'button{font:600 15px system-ui,Arial,sans-serif;padding:8px 14px;border:1px solid #0b4ea2;background:#0b4ea2;color:#fff;border-radius:6px;cursor:pointer}label{font-size:15px;cursor:pointer}'+
-    '.grid{display:grid;grid-template-columns:repeat('+C+',38px);width:max-content;margin-bottom:22px}.e{height:38px}'+
-    '.c{position:relative;height:38px;border:1.5px solid #111;margin:0 -1.5px -1.5px 0;display:grid;place-items:center}'+
-    '.c i{position:absolute;top:1px;left:3px;font:600 10px system-ui,Arial,sans-serif;font-style:normal;color:#333}'+
-    '.c b{font-size:21px;font-weight:700;visibility:hidden}body:has(#key:checked) .c b{visibility:visible}'+
-    '.clues{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}h2{margin:0 0 6px;font-size:19px}'+
-    'ol{list-style:none;margin:0;padding:0}li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #ddd;font-size:15px}.n{font-weight:700;min-width:22px;color:#0b4ea2}em{color:#666;font-size:13px}.l{color:#666}'+
-    '@media print{.noprint{display:none}body{padding:0}}';
-  let g='';
-  for(let r=0;r<R;r++) for(let c=0;c<C;c++){
-    const cell=cells[r][c];
-    g+= cell ? '<div class="c">'+(cell.num?'<i>'+cell.num+'</i>':'')+'<b>'+esc(cell.ch)+'</b></div>' : '<div class="e"></div>';
+/* ---------- end ---------- */
+function setStars(box,n){ Array.from(box.children).forEach(function(s,k){ s.style.setProperty('--f',Math.max(0,Math.min(1,n-k))*100+'%'); }); }
+function showEnd(win){
+  const ov=$('ovEnd'), btns=$('endBtns'); btns.textContent='';
+  const mk=function(txt,cls,fn){ const b=document.createElement('button'); b.type='button'; b.className='btn '+cls; b.textContent=txt; b.addEventListener('click',fn); btns.appendChild(b); };
+  const en=function(s){ return showEn?'\n'+s:''; };
+  if(win){
+    $('endT').textContent='Hotovo!';
+    setStars($('endStars'),3-st.mistakes);
+    $('endTxt').textContent='Skóre '+st.score+' · Chyby '+st.mistakes+' z '+MAXM+(showEn?'  ·  Solved! Score '+st.score+', mistakes '+st.mistakes+' of '+MAXM+'.':'');
+    mk('Ďalšia krížovka','primary',function(){ newGame(); });
+  } else {
+    $('endT').textContent='Koniec hry';
+    setStars($('endStars'),0);
+    $('endTxt').textContent='Tri chyby. Skús to znova.'+(showEn?'  ·  Three mistakes. Try again.':'');
+    mk('Nová krížovka','primary',function(){ newGame(); });
+    mk('Ukázať riešenie','',function(){
+      G.cells.forEach(function(c){ if(c.k==='l'){ c.solved=true; c.tile=null; c.wrong=false; } });
+      st.pend.clear(); st.tray=[]; ov.hidden=true; render();
+    });
   }
-  const li=function(w){ return '<li><span class="n">'+w.num+'</span><span>'+esc(w.q)+' <span class="l">('+w.len+')</span>'+(showEn?'<br><em>'+esc(w.en)+'</em>':'')+'</span></li>'; };
-  return '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Krížovka</title><style>'+css+'</style></head><body>'+
-    '<h1>Krížovka</h1><p class="meta">'+words.length+' hesiel · '+esc(MODES[mode].label)+' · '+esc(TOPICS[topic])+'</p>'+
-    '<div class="noprint bar"><button type="button" onclick="window.print()">Vytlačiť · Print</button><span><input type="checkbox" id="key"> <label for="key">Zobraziť riešenie · Show answers</label></span></div>'+
-    '<div class="grid">'+g+'</div>'+
-    '<div class="clues"><div><h2>Vodorovne →</h2><ol>'+across.map(li).join('')+'</ol></div><div><h2>Zvisle ↓</h2><ol>'+down.map(li).join('')+'</ol></div></div>'+
-    '</body></html>';
+  ov.hidden=false; render();
 }
-/*WS-END*/
-async function downloadSheet(){
-  const html=worksheetHTML();
-  const name='krizovka-'+({easy:'lahka',medium:'stredna',hard:'tazka'}[mode]||'hra')+'.html';
-  try{
-    if(dl){
-      await dl.save({filename:name,data:html});
-    }else{
-      const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-      const a=document.createElement('a'); a.href=url; a.download=name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+
+/* ---------- render ---------- */
+function render(){
+  if(!G||!st) return;
+  const aw=activeWord(); const inW=new Set(aw?wcells(aw):[]);
+  G.cells.forEach(function(c,i){
+    if(c.k!=='l'){
+      if(c.k==='x'){ c.el.querySelectorAll('.one,.half').forEach(function(n){ n.classList.toggle('on',!!aw&&Number(n.dataset.w)===aw.idx); }); }
+      return;
     }
-    say('Krížovka je pripravená na tlač.','The printable crossword is ready.');
-  }catch(e){
-    const code=e && e.code;
-    if(code==='declined') return;
-    if(code==='host_unavailable') say('Táto aplikácia nevie ukladať súbory. Otvor stránku v prehliadači.','This app cannot save files. Open the page in a browser.');
-    else say('Sťahovanie sa nepodarilo.','The download did not work.');
+    const el=c.el;
+    el.className='cell l'+(inW.has(i)?' sel':'')+(st.act&&st.act.i===i?' cur':'')+(c.solved?' solved':'')+(c.pop?' pop':'')+(c.wrong?' wrong':'');
+    el.textContent='';
+    if(c.solved){ const s=document.createElement('span'); s.className='ch'; s.textContent=c.ch; el.appendChild(s); }
+    else if(c.tile){ const s=document.createElement('span'); s.className='tile'; s.textContent=c.tile.ch; el.appendChild(s); }
+  });
+  /* tray */
+  trayEl.textContent='';
+  st.tray.forEach(function(t){
+    const b=document.createElement('button'); b.type='button'; b.className='t'+(st.sel===t.id?' sel':''); b.textContent=t.ch;
+    b.setAttribute('aria-label','Písmeno '+t.ch); b.addEventListener('click',function(){ onTile(t.id); }); trayEl.appendChild(b);
+  });
+  const sep=document.createElement('span'); sep.className='sep'; trayEl.appendChild(sep);
+  const pb=document.createElement('button'); pb.type='button'; pb.className='plus'; pb.textContent='+'; pb.setAttribute('aria-label','Pridať písmeno');
+  pb.disabled=st.done||(st.tray.length+st.pend.size>=TRAYMAX)||supply().length===0; pb.addEventListener('click',more); trayEl.appendChild(pb);
+  /* stats */
+  $('score').textContent=st.score;
+  setStars($('stars'),Math.min(1,st.score/(G.maxScore*0.85))*3);
+  Array.from($('mist').children).forEach(function(m,k){ m.className='m'+(k<Math.min(st.mistakes,MAXM)?' x':''); });
+  $('pno').textContent=puzzleNo;
+  $('swapN').textContent=st.swaps; $('bSwap').disabled=st.swaps<=0||st.done;
+  $('hintN').textContent=st.hints; $('bHint').disabled=st.hints<=0||st.done;
+  const go=st.pend.size>0;
+  $('bMain').classList.toggle('go',go); $('bMain').setAttribute('aria-disabled',String(!go));
+  $('mainL').textContent=go?'Odoslať':'Vložiť písmená'; $('mainE').textContent=go?'Submit':'Place letters';
+  /* caption */
+  capEl.textContent='';
+  if(aw){
+    const q=document.createElement('div'); q.className='q';
+    if(M.emoji&&aw.e){ const e=document.createElement('span'); e.className='emo'; e.textContent=aw.e; q.appendChild(e); }
+    q.appendChild(document.createTextNode((aw.d===0?'→ ':'↓ ')+aw.s));
+    capEl.appendChild(q);
+    const m=document.createElement('div'); m.className='m2'; m.textContent=aw.len+' '+pl(aw.len,['písmeno','písmená','písmen'])+(showEn?' · '+aw.en:''); capEl.appendChild(m);
   }
+  wrap.classList.toggle('show-en',showEn);
 }
 
-/* ---------- events ---------- */
-gridEl.addEventListener('click',e=>{
-  const t=e.target.closest('.cell'); if(!t) return;
-  const r=+t.dataset.r, c=+t.dataset.c;
-  if(act.r===r && act.c===c) toggleDir(); else select(r,c);
-  focusSink();
+/* ---------- settings ---------- */
+function applySettingsUI(){
+  document.querySelectorAll('#seg button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.mode===mode)); });
+  $('modeDesc').textContent=MODES[mode].desc+(showEn?' '+MODES[mode].descEn:'');
+  $('tEn').setAttribute('aria-pressed',String(showEn));
+  $('topic').value=topic;
+}
+let armedNew=null;
+function disarmNew(){ if(armedNew){ clearTimeout(armedNew); armedNew=null; } $('bNew').classList.remove('armed'); }
+
+const topicSel=$('topic');
+Object.keys(TOPICS).forEach(function(k){ const o=document.createElement('option'); o.value=k; o.textContent=TOPICS[k]; topicSel.appendChild(o); });
+$('bSet').addEventListener('click',function(){ applySettingsUI(); $('ovSet').hidden=false; });
+$('setClose').addEventListener('click',function(){ $('ovSet').hidden=true; });
+$('ovSet').addEventListener('click',function(e){ if(e.target===$('ovSet')) $('ovSet').hidden=true; });
+$('setNew').addEventListener('click',function(){ $('ovSet').hidden=true; newGame(); });
+$('seg').addEventListener('click',function(e){
+  const b=e.target.closest('button[data-mode]'); if(!b||b.dataset.mode===mode) return;
+  mode=b.dataset.mode; savePrefs(); applySettingsUI(); $('ovSet').hidden=true; newGame();
 });
-document.addEventListener('keydown',e=>{
+topicSel.addEventListener('change',function(){ topic=topicSel.value; savePrefs(); $('ovSet').hidden=true; newGame(); });
+$('tEn').addEventListener('click',function(){ showEn=!showEn; savePrefs(); applySettingsUI(); render(); });
+$('bNew').addEventListener('click',function(){
+  if(armedNew||!st||st.done||(st.score===0&&st.mistakes===0&&st.pend.size===0)){ disarmNew(); newGame(); return; }
+  $('bNew').classList.add('armed');
+  armedNew=setTimeout(disarmNew,3000);
+});
+$('bMain').addEventListener('click',submit);
+$('bHint').addEventListener('click',hint);
+$('bSwap').addEventListener('click',swap);
+document.addEventListener('keydown',function(e){
   if(e.ctrlKey||e.metaKey||e.altKey) return;
-  if(e.target!==sink && e.target!==document.body) return;
+  if(!$('ovSet').hidden||!$('ovEnd').hidden) { if(e.key==='Escape') $('ovSet').hidden=true; return; }
+  if(e.target&&(e.target.tagName==='SELECT')) return;
   const k=e.key;
-  if(k==='Backspace'){ e.preventDefault(); back(); }
-  else if(k==='Delete'){ e.preventDefault(); clearCell(); }
-  else if(k.startsWith('Arrow')){ e.preventDefault(); arrow(k); }
-  else if(k==='Tab'){ e.preventDefault(); jumpWord(e.shiftKey?-1:1); }
-  else if(k==='Enter'){ e.preventDefault(); jumpWord(1); }
-  else if(k===' '){ e.preventDefault(); toggleDir(); }
-  else if(k.length===1 && isLetter(k)){ e.preventDefault(); typeLetter(k); }
-});
-sink.addEventListener('input',e=>{
-  const t=e.inputType||'';
-  if(t==='deleteContentBackward'||t==='deleteContentForward'||t==='deleteWordBackward'){ back(); }
-  else{
-    const src=e.data!=null ? e.data : sink.value.replace(/​/g,'');
-    const letters=Array.from(src).filter(isLetter);
-    if(letters.length) typeLetter(letters[letters.length-1]);
-  }
-  resetSink();
-});
-sink.addEventListener('compositionend',resetSink);
-$('prev').addEventListener('click',()=>{ jumpWord(-1); refocus(); });
-$('next').addEventListener('click',()=>{ jumpWord(1); refocus(); });
-$('bCheck').addEventListener('click',()=>{ check(); refocus(); });
-$('bLetter').addEventListener('click',()=>{ revealLetter(); refocus(); });
-$('bWord').addEventListener('click',()=>{ revealWord(); refocus(); });
-$('bAgain').addEventListener('click',()=>{ startGame(); refocus(); });
-const bNew=$('bNew'); let armed=null;
-const bNewL=bNew.querySelector('.lbl'), bNewS=bNew.querySelector('.sm');
-function disarm(){ if(armed){ clearTimeout(armed); armed=null; } bNewL.textContent='Nová krížovka'; bNewS.textContent='New puzzle'; bNew.classList.remove('warn'); }
-bNew.addEventListener('click',()=>{
-  if(armed){ disarm(); startGame(); refocus(); return; }
-  if(solved || !allCells.some(c=>c.val)){ startGame(); refocus(); return; }
-  bNewL.textContent='Zahodiť túto hru?'; bNewS.textContent='Discard this game?'; bNew.classList.add('warn');
-  armed=setTimeout(disarm,3500);
-});
-tInst.addEventListener('click',()=>{
-  instant=!instant;
-  if(!instant) allCells.forEach(c=>{ c.st=''; });
-  applyToggles(); savePrefs(); paint();
-});
-$('seg').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-mode]');
-  if(!b || b.dataset.mode===mode) return;
-  setMode(b.dataset.mode);
-});
-bDl.addEventListener('click',downloadSheet);
-tEn.addEventListener('click',()=>{ showEn=!showEn; applyToggles(); savePrefs(); });
-tLen.addEventListener('click',()=>{
-  lenient=!lenient;
-  if(lenient) allCells.forEach(c=>{ if(c.val && c.val!==c.ch && strip(c.val)===strip(c.ch)) c.val=c.ch; });
-  applyToggles(); savePrefs(); update();
+  if(k==='Enter'){ if(e.target&&e.target.tagName==='BUTTON') return; e.preventDefault(); submit(); }
+  else if(k==='Backspace'){ e.preventDefault(); back(); }
+  else if(k.length===1&&/^\p{L}$/u.test(k)){ e.preventDefault(); typed(k); }
 });
 
 /* ---------- start ---------- */
-const topicSel=$('topic');
-Object.keys(TOPICS).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=TOPICS[k]; topicSel.appendChild(o); });
-topicSel.addEventListener('change',()=>{ topic=topicSel.value; savePrefs(); startGame(); });
 loadPrefs();
-topicSel.value=topic;
-applyToggles();
-startGame();
-(function(){
-  const hasUse=function(){ return window.claude && typeof window.claude.use==='function'; };
-  const show=function(d){ dl=d||null; if(d) bDl.hidden=false; };
-  if(hasUse()){ window.claude.use('downloads').then(show).catch(function(){}); }
-  else setTimeout(function(){
-    if(hasUse()) window.claude.use('downloads').then(show).catch(function(){});
-    else bDl.hidden=false;
-  },1200);
-})();
+if(window.__KTEST) window.__KTEST_API={state:function(){return {G:G,st:st};},newGame:newGame};
+newGame();
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script></body></html>
